@@ -118,6 +118,7 @@
         <div class="plan__top">
           <h3>Paquete 1</h3>
           <p class="plan__price"><span>$</span>1,200</p>
+          <p class="plan__dep">Apartas con $360 (30%)</p>
           <p class="plan__note">50 minutos de show</p>
         </div>
         <ul class="plan__list">
@@ -136,6 +137,7 @@
         <div class="plan__top">
           <h3>Paquete 2</h3>
           <p class="plan__price"><span>$</span>1,500</p>
+          <p class="plan__dep">Apartas con $450 (30%)</p>
           <p class="plan__note">60 minutos + audio</p>
         </div>
         <ul class="plan__list">
@@ -155,6 +157,7 @@
         <div class="plan__top">
           <h3>Paquete 3</h3>
           <p class="plan__price"><span>$</span>2,000</p>
+          <p class="plan__dep">Apartas con $600 (30%)</p>
           <p class="plan__note">60 minutos + malabares + personaje</p>
         </div>
         <ul class="plan__list">
@@ -176,6 +179,7 @@
         <div class="plan__top">
           <h3>Paquete 4</h3>
           <p class="plan__price"><span>$</span>2,800</p>
+          <p class="plan__dep">Apartas con $840 (30%)</p>
           <p class="plan__note">Show de gala + magia + maquillaje</p>
         </div>
         <ul class="plan__list">
@@ -209,6 +213,7 @@
           <div class="plan__top">
             <h3>Baby shower 1</h3>
             <p class="plan__price"><span>$</span>2,100</p>
+            <p class="plan__dep">Apartas con $630 (30%)</p>
             <p class="plan__note">Hora y media de show</p>
           </div>
           <ul class="plan__list">
@@ -224,6 +229,7 @@
           <div class="plan__top">
             <h3>Baby shower 2</h3>
             <p class="plan__price"><span>$</span>2,800</p>
+            <p class="plan__dep">Apartas con $840 (30%)</p>
             <p class="plan__note">Hora y media + bocina</p>
           </div>
           <ul class="plan__list">
@@ -272,8 +278,9 @@
   <div class="wrap">
     <ol class="steps">
       <li><b>1</b><div><h3>Elige tu paquete</h3><p>Y el personaje, si vas por el Paquete 3 o 4.</p></div></li>
-      <li><b>2</b><div><h3>Llena tus datos</h3><p>Fecha, hora, lugar y quién festeja.</p></div></li>
-      <li><b>3</b><div><h3>Envía por WhatsApp</h3><p>Te confirmamos disponibilidad y apartas tu fecha.</p></div></li>
+      <li><b>2</b><div><h3>Envía tu solicitud</h3><p>Por WhatsApp. Te confirmamos si la fecha está libre.</p></div></li>
+      <li><b>3</b><div><h3>Deposita el 30%</h3><p>Es el anticipo que aparta tu fecha.</p></div></li>
+      <li><b>4</b><div><h3>Manda tu comprobante</h3><p>Al mismo WhatsApp y tu fecha queda apartada.</p></div></li>
     </ol>
   </div>
 </section>
@@ -284,8 +291,32 @@
     <header class="sec__head sec__head--left">
       <p class="kicker">Agenda</p>
       <h2>Aparta tu fecha</h2>
-      <p>Llena lo que sepas y tu solicitud llega directo a nuestro WhatsApp. Cotizar no tiene costo.</p>
+      <p>Llena lo que sepas y tu solicitud llega directo a nuestro WhatsApp. Cotizar no tiene costo; la fecha se aparta con un anticipo del 30%.</p>
     </header>
+
+    <aside class="dep" id="anticipo" aria-labelledby="dep-title">
+      <p class="kicker">Anticipo del 30%</p>
+      <h3 id="dep-title">Así apartas tu fecha</h3>
+      <ol class="dep__steps">
+        <li>Envía tu solicitud y espera a que te confirmemos que la fecha está disponible.</li>
+        <li>Deposita o transfiere el <b>30% del paquete</b> a esta cuenta.</li>
+        <li>Manda tu comprobante a nuestro WhatsApp. Con eso tu fecha queda apartada.</li>
+      </ol>
+      <dl class="dep__data">
+        <div class="dep__row dep__row--clabe">
+          <dt>CLABE</dt>
+          <dd><span class="dep__clabe">722 969 010 798 924 616</span>
+            <button type="button" class="dep__copy" data-copy="722969010798924616">Copiar</button></dd>
+        </div>
+        <div class="dep__row"><dt>Beneficiario</dt><dd>Oscar Gilberto Olguin Castillo</dd></div>
+        <div class="dep__row"><dt>Institución</dt><dd>Mercado Pago W</dd></div>
+      </dl>
+      <p class="dep__amounts">Anticipos: Paquete 1 <b>$360</b> · Paquete 2 <b>$450</b> · Paquete 3 <b>$600</b> · Paquete 4 <b>$840</b> · Baby shower 1 <b>$630</b> · Baby shower 2 <b>$840</b></p>
+      <a class="btn btn--wa dep__btn" id="comprobante" href="https://wa.me/525539097332?text=Hola%20Malabar%C3%ADn%2C%20te%20env%C3%ADo%20el%20comprobante%20de%20mi%20anticipo%20%F0%9F%A7%BE" target="_blank" rel="noopener">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg>
+        Enviar mi comprobante
+      </a>
+    </aside>
 
     <form class="form" id="form" novalidate>
       <fieldset class="field field--full">
@@ -362,14 +393,17 @@
           <p class="summary__lbl">Tu solicitud</p>
           <p class="summary__txt" id="summary">Elige un paquete para empezar.</p>
         </div>
-        <p class="summary__price" id="price">—</p>
+        <div class="summary__right">
+          <p class="summary__price" id="price">—</p>
+          <p class="summary__dep" id="deposit"></p>
+        </div>
       </div>
 
       <button class="btn btn--wa btn--lg field--full" type="submit">
         <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wa"/></svg>
         Enviar mi solicitud por WhatsApp
       </button>
-      <p class="form__fine field--full">Se abrirá WhatsApp con tu mensaje listo al <b>55 3909 7332</b>. Tu fecha queda apartada cuando te confirmamos.</p>
+      <p class="form__fine field--full">Se abrirá WhatsApp con tu mensaje listo al <b>55 3909 7332</b>. Cuando te confirmemos la fecha, apártala con el 30% y mándanos tu comprobante.</p>
     </form>
   </div>
 </section>

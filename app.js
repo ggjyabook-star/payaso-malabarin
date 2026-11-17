@@ -1,12 +1,12 @@
 (() => {
   const WA = "525539097332";
   const PAQ = {
-    "1": { name: "Paquete 1", price: "$1,200", detail: "50 min de show" },
-    "2": { name: "Paquete 2", price: "$1,500", detail: "60 min + audio" },
-    "3": { name: "Paquete 3", price: "$2,000", detail: "60 min + malabares + personaje" },
-    "4": { name: "Paquete 4", price: "$2,800", detail: "show de gala + magia + maquillaje" },
-    bs1: { name: "Baby shower 1", price: "$2,100", detail: "1 h 30 min + 10 regalos", event: "Baby shower" },
-    bs2: { name: "Baby shower 2", price: "$2,800", detail: "1 h 30 min + 15 regalos + bocina", event: "Baby shower" },
+    "1": { name: "Paquete 1", price: "$1,200", dep: "$360", detail: "50 min de show" },
+    "2": { name: "Paquete 2", price: "$1,500", dep: "$450", detail: "60 min + audio" },
+    "3": { name: "Paquete 3", price: "$2,000", dep: "$600", detail: "60 min + malabares + personaje" },
+    "4": { name: "Paquete 4", price: "$2,800", dep: "$840", detail: "show de gala + magia + maquillaje" },
+    bs1: { name: "Baby shower 1", price: "$2,100", dep: "$630", detail: "1 h 30 min + 10 regalos", event: "Baby shower" },
+    bs2: { name: "Baby shower 2", price: "$2,800", dep: "$840", detail: "1 h 30 min + 15 regalos + bocina", event: "Baby shower" },
   };
   const withChar = (p) => p === "3" || p === "4";
 
@@ -16,6 +16,8 @@
   const price = document.getElementById("price");
   const fecha = document.getElementById("fecha");
   const dock = document.getElementById("dock");
+  const deposit = document.getElementById("deposit");
+  const comprobante = document.getElementById("comprobante");
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -43,7 +45,7 @@
   function update() {
     const p = checked("paquete");
     charpick.hidden = !withChar(p);
-    if (!p) { summary.textContent = "Elige un paquete para empezar."; price.textContent = "—"; return; }
+    if (!p) { summary.textContent = "Elige un paquete para empezar."; price.textContent = "—"; deposit.textContent = ""; return; }
     const parts = [PAQ[p].name];
     if (withChar(p)) { const c = checked("personaje"); parts.push(c === "Lo decido después" ? "personaje por elegir" : `con ${c}`); }
     if (!PAQ[p].event) parts.push(val("evento").toLowerCase());
@@ -51,6 +53,7 @@
     if (f) parts.push(fmtFecha(f).replace(/ de \d{4}$/, ""));
     summary.textContent = parts.join(" · ");
     price.textContent = PAQ[p].price;
+    deposit.textContent = `Anticipo 30%: ${PAQ[p].dep}`;
   }
 
   function pickPackage(p, char) {
@@ -104,11 +107,32 @@
     lines.push(`📍 Lugar: ${val("lugar")}`);
     if (val("ninos")) lines.push(`👧👦 Niños aprox.: ${val("ninos")}`);
     if (val("notas")) lines.push(`📝 Comentarios: ${val("notas")}`);
-    lines.push("", `Mi nombre es ${val("nombre")}. ¿Tienen disponible esa fecha?`);
+    lines.push("", `💳 Anticipo para apartar (30%): ${PAQ[p].dep}`);
+    lines.push("", `Mi nombre es ${val("nombre")}. ¿Tienen disponible esa fecha? En cuanto me confirmen, deposito el anticipo y les mando mi comprobante.`);
+
+    // El botón de comprobante ya lleva su paquete y fecha
+    const comp = `Hola Malabarín, te envío el comprobante de mi anticipo de ${PAQ[p].dep} (${PAQ[p].name}) para el ${fmtFecha(val("fecha"))}. A nombre de ${val("nombre")}. 🧾`;
+    comprobante.href = `https://wa.me/${WA}?text=${encodeURIComponent(comp)}`;
 
     const url = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join("\n"))}`;
-    window.open(url, "_blank", "noopener") || (location.href = url);
+    const w = window.open(url, "_blank");
+    if (w) w.opener = null; else location.href = url;
   });
+
+  // Copiar la CLABE
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const txt = b.dataset.copy;
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      const ta = Object.assign(document.createElement("textarea"), { value: txt });
+      document.body.append(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      ta.remove();
+    }
+    b.textContent = ok ? "¡Copiada!" : "Cópiala a mano";
+    b.classList.toggle("ok", ok);
+    setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("ok"); }, 2200);
+  }));
 
   // Solo un video a la vez
   const vids = document.querySelectorAll(".reel video");
