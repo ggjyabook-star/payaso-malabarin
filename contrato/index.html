@@ -109,7 +109,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
       <legend>Evento</legend>
       <div class="g">
         <label class="f">Nombre del festejado<input id="festejado"></label>
-        <label class="f">Talla<input id="talla"></label>
+        <label class="f">Edad<input id="edad" inputmode="numeric" placeholder="5 años"></label>
         <label class="f">Personaje favorito<input id="personaje"></label>
         <label class="f">Fecha <span class="req">*</span><input id="fecha" type="date" required></label>
         <label class="f">Hora <span class="req">*</span><input id="hora" type="time" required></label>
@@ -254,7 +254,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
     <p class="k__intro">Es un placer saludarle y darle la más cordial bienvenida. Desde este momento es usted cliente de PAYASO MALABARÍN y nuestro compromiso es brindarle nuestro mejor servicio.</p>
     <div class="k__rows">
       <div class="k__r"><em>Nombre:</em><span data-f="festejado"></span></div>
-      <div class="k__r k__r--s"><em>Talla:</em><span data-f="talla"></span></div>
+      <div class="k__r k__r--s"><em>Edad:</em><span data-f="edad"></span></div>
       <div class="k__r"><em>Personaje favorito:</em><span data-f="personaje"></span></div>
       <div class="k__r k__r--s"><em>Hora:</em><span data-f="hora12"></span></div>
       <div class="k__r k__r--s"><em>Fecha:</em><span data-f="fechaCorta"></span></div>
@@ -286,6 +286,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
       <li>En caso de falla eléctrica, agresión verbal o física se dará por concluido el show y el contratante deberá pagar el restante.</li>
       <li>El payaso tiene tolerancia de 30 minutos, pero al llegar al evento deberá ponerse a trabajar de inmediato y compensar el tiempo faltante.</li>
       <li>Cualquier regalo extra tiene un precio adicional.</li>
+      <li>Mientras dure el show, evitar dar o servir comida a los invitados.</li>
     </ol>
     <div class="k__pay">
       <div><em>Presupuesto</em><b data-f="totalTxt"></b></div>
@@ -318,8 +319,8 @@ const PAQ = [
   {v:'bs2',n:'Baby shower 2 · 1 h 30 min + bocina',p:2800},
   {v:'otro',n:'Otro / personalizado',p:0}
 ];
-const EXTRAS = [['audio','Con audio'],['botarga','Botarga'],['luces','Con luces'],['escenario','Escenario'],['pinta','Pinta carita'],['batucada','Batucada']];
-const TXT = ['contratante','telefono','festejado','talla','personaje','fecha','hora','tipo','calle','mz','lt','col','entre','fachada','zaguan','paquete','regalos','obs','total','acuenta'];
+const EXTRAS = [['audio','Con audio'],['botarga','Botarga'],['luces','Con luces'],['escenario','Escenario'],['pinta','Pinta carita'],['batucada','Batucada'],['burbujas','Show de burbujas']];
+const TXT = ['contratante','telefono','festejado','edad','personaje','fecha','hora','tipo','calle','mz','lt','col','entre','fachada','zaguan','paquete','regalos','obs','total','acuenta'];
 const $ = id => document.getElementById(id);
 const money = n => '$' + Math.round(+n || 0).toLocaleString('es-MX');
 const pad = (n, l) => String(n).padStart(l, '0');
@@ -337,6 +338,7 @@ function read() {
   return d;
 }
 function fill(d) {
+  if (d.talla && !d.edad) d = {...d, edad: d.talla};
   TXT.forEach(k => $(k).value = d[k] || '');
   EXTRAS.forEach(([k]) => $('x-' + k).checked = (d.x || []).includes(k));
   folio = d.folio || newFolio();
@@ -369,6 +371,7 @@ function card(d) {
   const dt = parseDate(d.fecha);
   const tot = +d.total || 0, ac = +d.acuenta || 0, ad = Math.max(tot - ac, 0);
   const pq = PAQ.find(p => p.v === d.paquete);
+  if (d.talla && !d.edad) d = {...d, edad: d.talla};
   f.folio = d.folio || '';
   f.mes = dt ? dt.toLocaleDateString('es-MX', {month: 'long'}) : 'Fecha';
   f.dia = dt ? dt.getDate() : '--';
@@ -377,7 +380,7 @@ function card(d) {
   f.hora12 = d.hora ? hora12(d.hora) : '';
   f.titulo = (d.tipo || 'Tu evento') + (d.festejado ? ' de ' + d.festejado : '');
   f.horaTxt = (dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) : 'Fecha por confirmar') + (d.hora ? ' · ' + hora12(d.hora) : '');
-  ['festejado','talla','personaje','telefono','calle','mz','lt','col','entre','fachada','zaguan','regalos','obs','contratante'].forEach(k => f[k] = d[k] || '');
+  ['festejado','edad','personaje','telefono','calle','mz','lt','col','entre','fachada','zaguan','regalos','obs','contratante'].forEach(k => f[k] = d[k] || '');
   f.paqTxt = pq && pq.v ? pq.n.replace(' · ', ' — ') : '';
   f.firmaCli = d.contratante || '';
   f.totalTxt = money(tot); f.acuentaTxt = money(ac); f.adeudaTxt = tot && !ad ? 'Liquidado' : money(ad);
