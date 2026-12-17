@@ -179,6 +179,11 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 .cv__acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cv__acts .btn--wa{grid-column:1/-1}
 .cv__bad{background:#fff;border-radius:18px;padding:22px;text-align:center}
+.tr{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 30px -24px rgba(14,24,86,.5)}
+.tr h2{font-size:22px;color:var(--navy)}
+.tr dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
+.tr dt{font-weight:800;color:var(--muted);font-size:14px}.tr dd{margin:0;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tr dd b{font-size:18px;letter-spacing:.02em}.tr .btn--line{padding:9px 14px;min-height:40px;font-size:14px}
 </style>
 <main class="cv" id="client" hidden>
   <div id="cslot"></div>
@@ -187,6 +192,12 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
     <button class="btn btn--line" type="button" id="cshare">Compartir</button>
     <a class="btn btn--wa" id="cwa" href="https://wa.me/525539097332" target="_blank" rel="noopener">Escribir a Malabarín por WhatsApp</a>
   </div>
+  <section class="tr" id="ctr">
+    <h2>¿Quieres pagar por transferencia?</h2>
+    <dl><dt>CLABE</dt><dd><b>722 969 010 798 924 616</b><button class="btn btn--line" type="button" id="cclabe">Copiar CLABE</button></dd>
+    <dt>Institución</dt><dd>Mercado Pago W</dd><dt>Beneficiario</dt><dd>Oscar Gilberto Olguin Castillo</dd><dt>Monto pendiente</dt><dd id="cdue"></dd></dl>
+    <a class="btn btn--wa" id="ccomp" href="https://wa.me/525539097332" target="_blank" rel="noopener">Enviar mi comprobante por WhatsApp</a>
+  </section>
   <div class="cv__bad" id="cbad" hidden><h2>Esta liga está incompleta</h2><p>Pídele tu contrato a Malabarín por WhatsApp al 55 3909 7332.</p></div>
 </main>
 
@@ -227,12 +238,14 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 .k__rules{margin:6px 0 0;padding-left:18px;font-size:11.5px;line-height:1.4;color:#3a4070;font-weight:600}
 .k__rules li{margin-bottom:2px}
 .k__pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
-.k__pay div{border-radius:12px;background:#f2f4ff;padding:8px 10px;text-align:center}
+.k__pay div{border-radius:12px;background:#f2f4ff;padding:8px 10px 12px;text-align:center}
 .k__pay em{display:block;font-style:normal;font-size:12px;font-weight:800;color:#4b5180}
 .k__pay b{display:block;font:800 24px/1.1 var(--head);color:var(--navy)}
 .k__pay .due{background:#ffecee}.k__pay .due b{color:var(--red)}
 .k__pay .ok{background:#e4f6ea}.k__pay .ok b{color:var(--green)}
-.k__bank{font-size:12px;font-weight:700;color:#4b5180;margin:6px 0 0;background:#fffaf0;border-radius:10px;padding:7px 10px}
+.k__bank{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700;color:#4b5180;margin:8px 0 0;background:#fff7d6;border:2px dashed #e9c94f;border-radius:12px;padding:10px 12px}
+.k__bank b{font:800 16px/1.1 var(--head);color:var(--navy)}
+.k__bank strong{font-size:16px;color:var(--ink);letter-spacing:.02em}
 .k__sign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 6px;text-align:center}
 .k__sign span{display:block;font:700 24px/1 var(--hand);color:var(--pen);border-bottom:1.5px solid #9aa0c8;padding-bottom:2px;min-height:26px}
 .k__sign em{font-style:normal;font-size:12px;font-weight:800;color:#4b5180}
@@ -293,7 +306,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
       <div><em>A cuenta</em><b data-f="acuentaTxt"></b></div>
       <div data-f="dueBox"><em>Adeuda</em><b data-f="adeudaTxt"></b></div>
     </div>
-    <p class="k__bank" data-f="bank">Pagos por transferencia: CLABE 722 969 010 798 924 616 · Mercado Pago W · Oscar Gilberto Olguin Castillo</p>
+    <div class="k__bank"><b>Datos para transferir</b><span>CLABE: <strong>722 969 010 798 924 616</strong></span><span>Institución: Mercado Pago W</span><span>Beneficiario: Oscar Gilberto Olguin Castillo</span><span>Manda tu comprobante al WhatsApp 55 3909 7332</span></div>
     <div class="k__sign">
       <div><span data-f="firmaCli"></span><em>Contratante</em></div>
       <div><span>Malabarín</span><em>Payaso</em></div>
@@ -428,10 +441,11 @@ async function share(el, d, text) {
 let current = null, link = '';
 function waText(d, url) {
   const dt = parseDate(d.fecha), tot = +d.total || 0, ac = +d.acuenta || 0;
-  return `Hola ${d.contratante || ''}, gracias por contratar al Payaso Malabarín 🎈\n\n` +
+  return `¡Hola ${d.contratante || ''}! 😀 Gracias por contratar al Payaso Malabarín 🎈\n\n` +
     `Tu contrato (folio ${d.folio}):\n` +
     `📅 ${dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long'}) : 'Fecha por confirmar'}${d.hora ? ' a las ' + hora12(d.hora) : ''}\n` +
     `💵 Presupuesto ${money(tot)} · A cuenta ${money(ac)} · Adeuda ${money(Math.max(tot - ac, 0))}\n\n` +
+    (tot - ac > 0 ? `Te comparto mis datos para que puedas transferirme dinero 👇\n\n- CLABE: 722969010798924616\n- Beneficiario: Oscar Gilberto Olguin Castillo\n- Institución: Mercado Pago W\n\nMándame tu comprobante por aquí 🙌\n\n` : '') +
     `Aquí puedes ver tu contrato con el reglamento y descargarlo:\n${url}`;
 }
 function waHref(d, url) {
@@ -507,7 +521,11 @@ async function start() {
       $('cshare').onclick = () => share(el, d, 'Mi contrato con Payaso Malabarín');
       $('cwa').href = 'https://wa.me/525539097332?text=' + encodeURIComponent(`Hola Malabarín, tengo una duda sobre mi contrato (folio ${d.folio || ''}).`);
       document.title = 'Contrato ' + (d.folio || '') + ' · Payaso Malabarín';
-    } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = true; }
+      const due = Math.max((+d.total || 0) - (+d.acuenta || 0), 0);
+      $('cdue').textContent = due ? money(due) + ' pesos mexicanos' : 'Liquidado';
+      $('ccomp').href = 'https://wa.me/525539097332?text=' + encodeURIComponent(`Hola Malabarín, te envío el comprobante de mi transferencia (folio ${d.folio || ''}).`);
+      $('cclabe').onclick = async () => { try { await navigator.clipboard.writeText('722969010798924616'); toast('CLABE copiada'); } catch (e) { toast('CLABE: 722969010798924616'); } };
+    } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = $('ctr').hidden = true; }
     return;
   }
   let d = {}; try { d = JSON.parse(localStorage.getItem('malabarin-draft') || '{}'); } catch (e) {}
