@@ -245,6 +245,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 .k__pay .ok{background:#e4f6ea}.k__pay .ok b{color:var(--green)}
 .k__bank{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700;color:#4b5180;margin:8px 0 0;background:#fff7d6;border:2px dashed #e9c94f;border-radius:12px;padding:10px 12px}
 .k__bank b{font:800 16px/1.1 var(--head);color:var(--navy)}
+.k__due{color:var(--red);font-weight:900}
 .k__bank strong{font-size:16px;color:var(--ink);letter-spacing:.02em}
 .k__sign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 6px;text-align:center}
 .k__sign span{display:block;font:700 24px/1 var(--hand);color:var(--pen);border-bottom:1.5px solid #9aa0c8;padding-bottom:2px;min-height:26px}
@@ -306,7 +307,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
       <div><em>A cuenta</em><b data-f="acuentaTxt"></b></div>
       <div data-f="dueBox"><em>Adeuda</em><b data-f="adeudaTxt"></b></div>
     </div>
-    <div class="k__bank"><b>Datos para transferir</b><span>CLABE: <strong>722 969 010 798 924 616</strong></span><span>Institución: Mercado Pago W</span><span>Beneficiario: Oscar Gilberto Olguin Castillo</span><span>Manda tu comprobante al WhatsApp 55 3909 7332</span></div>
+    <div class="k__bank"><b>¡Hola! 😀 Te comparto mis datos para que puedas transferirme dinero 👇</b><span>• CLABE: <strong>722969010798924616</strong></span><span>• Beneficiario: Oscar Gilberto Olguin Castillo</span><span>• Institución: Mercado Pago W</span><span class="k__due" data-f="dueLine"></span><span>Manda tu comprobante al WhatsApp 55 3909 7332</span></div>
     <div class="k__sign">
       <div><span data-f="firmaCli"></span><em>Contratante</em></div>
       <div><span>Malabarín</span><em>Payaso</em></div>
@@ -397,6 +398,7 @@ function card(d) {
   f.paqTxt = pq && pq.v ? pq.n.replace(' · ', ' — ') : '';
   f.firmaCli = d.contratante || '';
   f.totalTxt = money(tot); f.acuentaTxt = money(ac); f.adeudaTxt = tot && !ad ? 'Liquidado' : money(ad);
+  f.dueLine = ad ? 'Monto a transferir: ' + money(ad) + ' pesos mexicanos' : '';
   f.stamp = tot && !ad ? 'LIQUIDADO' : ac ? 'FECHA APARTADA' : 'PENDIENTE DE ANTICIPO';
   node.querySelectorAll('[data-f]').forEach(el => {
     const k = el.dataset.f;
