@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrato · Payaso Malabarín</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#16247a">
+<meta property="og:title" content="Tu contrato con Payaso Malabarín">
+<meta property="og:description" content="Fecha, hora, anticipo y reglamento de tu evento.">
+<meta property="og:image" content="https://payaso-malabarin.vercel.app/img/og.jpg">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16247a;--navy-d:#0e1856;--ink:#18214f;--muted:#5b6187;--pink:#e2187a;--yellow:#ffc62b;--sky:#2e7bf0;
+  --green:#1b9c4d;--green-d:#148241;--red:#d92d3a;--cream:#fdf9f0;--line:#e5dfcf;--pen:#1d3fc4;
+  --head:"Baloo 2",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif;--hand:"Caveat","Segoe Print",cursive}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.5 var(--body)}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{background:var(--navy) repeating-conic-gradient(from 0deg at 50% 120%,#1b2c8f 0 6deg,#16247a 6deg 12deg);color:#fff}
+.top__in{width:min(1240px,100% - 32px);margin:auto;display:flex;align-items:center;gap:14px;padding:12px 0}
+.top img{width:54px;height:auto}
+.top h1{font-size:24px}.top p{margin:0;font-size:14px;opacity:.85}
+.top__sp{flex:1}
+.top a{color:#fff;font-weight:800;font-size:15px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--navy);color:#fff;
+  font:800 16px/1 var(--body);padding:15px 22px;cursor:pointer;text-decoration:none;min-height:48px}
+.btn svg{width:22px;height:22px;flex:none}
+.btn--wa{background:var(--green)}.btn--wa:hover{background:var(--green-d)}
+.btn--line{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.btn--pink{background:var(--pink)}
+.btn:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top__in">
+  <img src="../img/logo.webp" alt="Payaso Malabarín" width="54" height="56">
+  <div><h1 id="ttl">Contratos</h1><p>Payaso Malabarín de Chimalhuacán</p></div>
+  <span class="top__sp"></span>
+  <a href="../" id="toSite">Ir al sitio</a>
+</div></header>
+
+<!-- ============ EDITOR ============ -->
+<style>
+.ed{width:min(1240px,100% - 32px);margin:22px auto 120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:28px;align-items:start}
+@media(max-width:1000px){.ed{grid-template-columns:minmax(0,1fr)}}
+.form fieldset{border:0;margin:0 0 18px;padding:18px;background:#fff;border-radius:18px;box-shadow:0 12px 30px -24px rgba(14,24,86,.5)}
+.form legend{font:800 20px/1 var(--head);color:var(--navy);padding:0;margin-bottom:10px;float:left;width:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px;clear:both}
+.g--2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
+.f input,.f select,.f textarea,.f .out{display:block;margin-top:5px;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;font-weight:600;color:var(--ink);background:#fff;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--sky);outline:0}
+.f textarea{min-height:70px;resize:vertical}
+.f .req{color:var(--pink)}
+.chk{display:flex;flex-wrap:wrap;gap:8px;clear:both}
+.chk label{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;font-size:15px;cursor:pointer;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--navy)}
+.chk label:has(input:checked){border-color:var(--navy);background:#eef1ff}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;clear:both}
+.money .out{border:2px dashed var(--line);border-radius:12px;padding:11px 12px;font-weight:900;font-size:18px;color:var(--red);background:#fffaf3}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0;clear:both}
+.err{color:var(--red);font-weight:800;font-size:14px;margin:6px 0 0}
+
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:1000px){.side{position:static}}
+.side__lbl{font:800 14px/1 var(--body);color:var(--muted);margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn--wa{grid-column:1/-1;font-size:18px;padding:18px}
+.linkbox{display:flex;gap:8px}
+.linkbox input{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:#fff}
+.recent{background:#fff;border-radius:18px;padding:14px 16px}
+.recent h3{font-size:18px;color:var(--navy);margin-bottom:6px}
+.recent ul{list-style:none;margin:0;padding:0}
+.recent li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.recent li b{flex:1;font-weight:800}
+.recent li span{color:var(--muted);font-size:14px}
+.recent button{border:0;background:#eef1ff;color:var(--navy);font-weight:800;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.bar{display:none}
+@media(max-width:1000px){
+  .bar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(253,249,240,.96);box-shadow:0 -8px 24px -16px rgba(0,0,0,.4);z-index:5}
+  .bar .btn{flex:1}
+}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;padding:12px 18px;border-radius:999px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+
+<main class="ed" id="editor">
+  <form class="form" id="form" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>Cliente</legend>
+      <div class="g g--2">
+        <label class="f">Contratante (quien firma) <span class="req">*</span><input id="contratante" required></label>
+        <label class="f">WhatsApp del cliente (10 dígitos)<input id="telefono" inputmode="tel" placeholder="55 1234 5678"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Evento</legend>
+      <div class="g">
+        <label class="f">Nombre del festejado<input id="festejado"></label>
+        <label class="f">Talla<input id="talla"></label>
+        <label class="f">Personaje favorito<input id="personaje"></label>
+        <label class="f">Fecha <span class="req">*</span><input id="fecha" type="date" required></label>
+        <label class="f">Hora <span class="req">*</span><input id="hora" type="time" required></label>
+        <label class="f">Tipo de evento<input id="tipo" list="tipos" placeholder="Cumpleaños"></label>
+      </div>
+      <datalist id="tipos"><option>Cumpleaños</option><option>Bautizo</option><option>Baby shower</option><option>Posada</option><option>Día de Reyes</option><option>Fiesta escolar</option><option>Evento de empresa</option></datalist>
+    </fieldset>
+
+    <fieldset>
+      <legend>Domicilio del evento</legend>
+      <div class="g">
+        <label class="f">Calle<input id="calle"></label>
+        <label class="f">Mz<input id="mz"></label>
+        <label class="f">Lt<input id="lt"></label>
+        <label class="f">Colonia<input id="col"></label>
+        <label class="f">Entre calles<input id="entre"></label>
+        <label class="f">Fachada<input id="fachada" placeholder="Casa azul de 2 pisos"></label>
+        <label class="f">Zaguán<input id="zaguan" placeholder="Negro"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Servicio</legend>
+      <div class="g g--2">
+        <label class="f">Paquete<select id="paquete"></select></label>
+        <label class="f">Regalos<input id="regalos" placeholder="15 regalos + regalo al festejado"></label>
+      </div>
+      <p class="hint">Extras incluidos:</p>
+      <div class="chk" id="extras"></div>
+      <label class="f" style="margin-top:12px">Observación durante el evento<textarea id="obs"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pagos</legend>
+      <div class="money">
+        <label class="f">Presupuesto <span class="req">*</span><input id="total" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label class="f">A cuenta (anticipo)<input id="acuenta" type="number" inputmode="numeric" min="0" step="1"></label>
+        <div class="f">Adeuda<div class="out" id="adeudaOut">$0</div></div>
+      </div>
+      <p class="hint" id="antHint">El anticipo del 30% aparta la fecha.</p>
+      <p class="err" id="err" hidden></p>
+    </fieldset>
+  </form>
+
+  <aside class="side" id="side">
+    <p class="side__lbl">Así lo recibe tu cliente</p>
+    <div id="slot"></div>
+    <div class="acts">
+      <a class="btn btn--wa" id="sendWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.1 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Enviar por WhatsApp</a>
+      <button class="btn btn--line" type="button" id="dl">Descargar imagen</button>
+      <button class="btn btn--line" type="button" id="share">Compartir imagen</button>
+    </div>
+    <div class="linkbox"><input id="link" readonly aria-label="Liga del contrato"><button class="btn btn--line" type="button" id="copy">Copiar</button></div>
+    <button class="btn btn--pink" type="button" id="nuevo">Nuevo contrato</button>
+    <section class="recent" id="recent" hidden><h3>Contratos recientes</h3><ul id="recentList"></ul><p class="hint">Se guardan en este celular o computadora.</p></section>
+  </aside>
+</main>
+
+<div class="bar" id="bar">
+  <a class="btn btn--wa" id="barWa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  <button class="btn btn--line" type="button" id="barDl">Imagen</button>
+</div>
+
+<!-- ============ VISTA DEL CLIENTE ============ -->
+<style>
+.cv{width:min(640px,100% - 24px);margin:20px auto 40px;display:flex;flex-direction:column;gap:12px}
+.cv__acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cv__acts .btn--wa{grid-column:1/-1}
+.cv__bad{background:#fff;border-radius:18px;padding:22px;text-align:center}
+</style>
+<main class="cv" id="client" hidden>
+  <div id="cslot"></div>
+  <div class="cv__acts">
+    <button class="btn" type="button" id="cdl">Descargar imagen</button>
+    <button class="btn btn--line" type="button" id="cshare">Compartir</button>
+    <a class="btn btn--wa" id="cwa" href="https://wa.me/525539097332" target="_blank" rel="noopener">Escribir a Malabarín por WhatsApp</a>
+  </div>
+  <div class="cv__bad" id="cbad" hidden><h2>Esta liga está incompleta</h2><p>Pídele tu contrato a Malabarín por WhatsApp al 55 3909 7332.</p></div>
+</main>
+
+<!-- ============ TARJETA / CONTRATO ============ -->
+<style>
+.shotbox{position:fixed;left:-9999px;top:0;width:560px}
+@media(max-width:480px){.k .k__hd{padding:30px 14px 14px;position:relative}.k .k__hd img{width:62px}.k .k__hd h2{font-size:21px}.k .k__fol{position:absolute;top:9px;right:14px;display:flex;gap:6px;align-items:baseline}.k .k__fol b{font-size:15px;display:inline}.k .k__date{padding:14px}}
+.k{--w:560px;width:100%;max-width:var(--w);background:#fff;border-radius:22px;overflow:hidden;color:#1d2246;box-shadow:0 22px 44px -26px rgba(14,24,86,.6);font-family:var(--body);position:relative}
+.k__hd{background:var(--navy) repeating-conic-gradient(from 0deg at 50% 130%,#1d2f97 0 7deg,#16247a 7deg 14deg);color:#fff;padding:18px 20px 16px;display:flex;gap:14px;align-items:center}
+.k__hd img{width:86px;flex:none}
+.k__hd h2{font:800 30px/1 var(--head);letter-spacing:.01em}
+.k__hd p{margin:4px 0 0;font-size:13px;font-weight:800;opacity:.92}
+.k__fol{margin-left:auto;text-align:right;font-size:12px;font-weight:800;opacity:.9;align-self:flex-start;white-space:nowrap}
+.k__fol b{display:block;font:800 22px/1 var(--head);color:var(--yellow)}
+.k__date{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px 20px;background:#fff7d6;border-bottom:2px dashed #e9d9a4}
+.k__cal{width:104px;border-radius:14px;overflow:hidden;text-align:center;background:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.k__cal i{display:block;font-style:normal;background:var(--red);color:#fff;font:800 14px/1 var(--body);padding:7px 0;text-transform:uppercase}
+.k__cal b{display:block;font:800 52px/1.1 var(--head);padding-top:6px;color:var(--navy)}
+.k__cal span{display:block;margin-top:2px;font-size:12px;font-weight:800;color:var(--muted);padding-bottom:8px;text-transform:capitalize}
+.k__when h3{font:800 24px/1.05 var(--head);color:var(--navy)}
+.k__when p{margin:4px 0 0;font-weight:800;color:#5b4a12}
+.k__stamp{display:inline-block;margin-top:8px;transform:rotate(-3deg);border:3px solid var(--green);color:var(--green);font:800 18px/1 var(--head);padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.75);letter-spacing:.04em}
+.k__stamp.pend{border-color:var(--pink);color:var(--pink)}
+.k__bd{padding:14px 20px 4px}
+.k__intro{font-size:12.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.k__sec{font:800 13px/1 var(--body);color:var(--pink);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+.k__rows{display:flex;flex-wrap:wrap;gap:0 14px}
+.k__r{display:flex;align-items:baseline;gap:6px;flex:1 1 auto;min-width:40%;border-bottom:1.5px solid #d9dcec;padding:3px 0 1px}
+.k__r--s{min-width:18%;flex:0 1 auto}
+.k__r--w{min-width:100%}
+.k__r em{font-style:normal;font-size:12.5px;font-weight:800;color:#4b5180;white-space:nowrap}
+.k__r span{font:700 21px/1.15 var(--hand);color:var(--pen);word-break:break-word}
+.k__ex{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px}
+.k__ex span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#4b5180}
+.k__ex span i{width:18px;height:18px;border:2px solid #9aa0c8;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font:900 14px/1 var(--body);color:var(--pen);font-style:normal}
+.k__conv{font-size:13px;font-weight:700;margin:12px 0 0}
+.k__conv span{font:700 21px/1 var(--hand);color:var(--pen)}
+.k__rules{margin:6px 0 0;padding-left:18px;font-size:11.5px;line-height:1.4;color:#3a4070;font-weight:600}
+.k__rules li{margin-bottom:2px}
+.k__pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.k__pay div{border-radius:12px;background:#f2f4ff;padding:8px 10px;text-align:center}
+.k__pay em{display:block;font-style:normal;font-size:12px;font-weight:800;color:#4b5180}
+.k__pay b{display:block;font:800 24px/1.1 var(--head);color:var(--navy)}
+.k__pay .due{background:#ffecee}.k__pay .due b{color:var(--red)}
+.k__pay .ok{background:#e4f6ea}.k__pay .ok b{color:var(--green)}
+.k__bank{font-size:12px;font-weight:700;color:#4b5180;margin:6px 0 0;background:#fffaf0;border-radius:10px;padding:7px 10px}
+.k__sign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 6px;text-align:center}
+.k__sign span{display:block;font:700 24px/1 var(--hand);color:var(--pen);border-bottom:1.5px solid #9aa0c8;padding-bottom:2px;min-height:26px}
+.k__sign em{font-style:normal;font-size:12px;font-weight:800;color:#4b5180}
+.k__ft{background:var(--navy);color:#fff;text-align:center;padding:12px 18px 14px;font-size:12px;font-weight:700}
+.k__ft b{display:block;font:800 18px/1.1 var(--head);color:var(--yellow);margin-bottom:4px}
+</style>
+<template id="tpl">
+<article class="k">
+  <div class="k__hd">
+    <img src="../img/logo.webp" alt="" width="86" height="90">
+    <div><h2>PAYASO MALABARÍN</h2><p>Tel. 55 7652 2682 · Cel. 55 3909 7332</p><p>Contrato de servicio</p></div>
+    <div class="k__fol">Folio<b data-f="folio"></b></div>
+  </div>
+  <div class="k__date">
+    <div class="k__cal"><i data-f="mes"></i><b data-f="dia"></b><span data-f="dsem"></span></div>
+    <div class="k__when"><h3 data-f="titulo"></h3><p data-f="horaTxt"></p><div class="k__stamp" data-f="stamp"></div></div>
+  </div>
+  <div class="k__bd">
+    <p class="k__intro">Es un placer saludarle y darle la más cordial bienvenida. Desde este momento es usted cliente de PAYASO MALABARÍN y nuestro compromiso es brindarle nuestro mejor servicio.</p>
+    <div class="k__rows">
+      <div class="k__r"><em>Nombre:</em><span data-f="festejado"></span></div>
+      <div class="k__r k__r--s"><em>Talla:</em><span data-f="talla"></span></div>
+      <div class="k__r"><em>Personaje favorito:</em><span data-f="personaje"></span></div>
+      <div class="k__r k__r--s"><em>Hora:</em><span data-f="hora12"></span></div>
+      <div class="k__r k__r--s"><em>Fecha:</em><span data-f="fechaCorta"></span></div>
+    </div>
+    <p class="k__sec">Domicilio</p>
+    <div class="k__rows">
+      <div class="k__r"><em>Teléfono:</em><span data-f="telefono"></span></div>
+      <div class="k__r"><em>Calle:</em><span data-f="calle"></span></div>
+      <div class="k__r k__r--s"><em>Mz:</em><span data-f="mz"></span></div>
+      <div class="k__r k__r--s"><em>Lt:</em><span data-f="lt"></span></div>
+      <div class="k__r"><em>Col.:</em><span data-f="col"></span></div>
+      <div class="k__r k__r--w"><em>Entre calles:</em><span data-f="entre"></span></div>
+      <div class="k__r"><em>Fachada:</em><span data-f="fachada"></span></div>
+      <div class="k__r"><em>Zaguán:</em><span data-f="zaguan"></span></div>
+    </div>
+    <p class="k__sec">Servicio</p>
+    <div class="k__rows"><div class="k__r k__r--w"><em>Payaso:</em><span data-f="paqTxt"></span></div></div>
+    <div class="k__ex" data-f="extras"></div>
+    <div class="k__rows">
+      <div class="k__r k__r--w"><em>Regalos:</em><span data-f="regalos"></span></div>
+      <div class="k__r k__r--w"><em>Observación durante el evento:</em><span data-f="obs"></span></div>
+    </div>
+    <p class="k__conv">Contrato de convenio, por una parte PAYASO MALABARÍN y por la otra: <span data-f="contratante"></span>, quien acepta de conformidad las cláusulas mencionadas:</p>
+    <ol class="k__rules">
+      <li>En caso de cancelar se deberá pagar el 50% del total del contrato.</li>
+      <li>En caso de cambiar la fecha, el payaso deberá tomar el anticipo a cuenta de la siguiente fecha, pero no se regresará el anticipo.</li>
+      <li>Al payaso se le deberá dejar un espacio de tres por tres metros como mínimo para trabajar.</li>
+      <li>Dejar trabajar al payaso en la hora convenida; cualquier espera será dentro del horario convenido.</li>
+      <li>En caso de falla eléctrica, agresión verbal o física se dará por concluido el show y el contratante deberá pagar el restante.</li>
+      <li>El payaso tiene tolerancia de 30 minutos, pero al llegar al evento deberá ponerse a trabajar de inmediato y compensar el tiempo faltante.</li>
+      <li>Cualquier regalo extra tiene un precio adicional.</li>
+    </ol>
+    <div class="k__pay">
+      <div><em>Presupuesto</em><b data-f="totalTxt"></b></div>
+      <div><em>A cuenta</em><b data-f="acuentaTxt"></b></div>
+      <div data-f="dueBox"><em>Adeuda</em><b data-f="adeudaTxt"></b></div>
+    </div>
+    <p class="k__bank" data-f="bank">Pagos por transferencia: CLABE 722 969 010 798 924 616 · Mercado Pago W · Oscar Gilberto Olguin Castillo</p>
+    <div class="k__sign">
+      <div><span data-f="firmaCli"></span><em>Contratante</em></div>
+      <div><span>Malabarín</span><em>Payaso</em></div>
+    </div>
+  </div>
+  <div class="k__ft"><b>¡Muchas gracias por confiar en nosotros!</b>Seguiremos preparándonos para brindarles un mejor servicio.<br>Av. del Obradismo esq. con Izcalli, entre Quinta y Sexta Torre, Barrio Plateros</div>
+</article>
+</template>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="html2canvas.min.js" defer></script>
+<script>
+{
+const SITE = 'https://payaso-malabarin.vercel.app/contrato/';
+const PAQ = [
+  {v:'',n:'Elige un paquete',p:0},
+  {v:'1',n:'Paquete 1 · 50 min de show',p:1200},
+  {v:'2',n:'Paquete 2 · 60 min + audio',p:1500},
+  {v:'3',n:'Paquete 3 · malabares + personaje',p:2000},
+  {v:'4',n:'Paquete 4 · show de gala + magia + maquillaje',p:2800},
+  {v:'bs1',n:'Baby shower 1 · 1 h 30 min',p:2100},
+  {v:'bs2',n:'Baby shower 2 · 1 h 30 min + bocina',p:2800},
+  {v:'otro',n:'Otro / personalizado',p:0}
+];
+const EXTRAS = [['audio','Con audio'],['botarga','Botarga'],['luces','Con luces'],['escenario','Escenario'],['pinta','Pinta carita'],['batucada','Batucada']];
+const TXT = ['contratante','telefono','festejado','talla','personaje','fecha','hora','tipo','calle','mz','lt','col','entre','fachada','zaguan','paquete','regalos','obs','total','acuenta'];
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(+n || 0).toLocaleString('es-MX');
+const pad = (n, l) => String(n).padStart(l, '0');
+let folio = '';
+
+$('paquete').innerHTML = PAQ.map(p => `<option value="${p.v}">${p.n}${p.p ? ' — ' + money(p.p) : ''}</option>`).join('');
+$('extras').innerHTML = EXTRAS.map(([k, n]) => `<label><input type="checkbox" id="x-${k}">${n}</label>`).join('');
+
+/* ---------- datos ---------- */
+function read() {
+  const d = {};
+  TXT.forEach(k => { const v = $(k).value.trim(); if (v) d[k] = v; });
+  d.x = EXTRAS.filter(([k]) => $('x-' + k).checked).map(([k]) => k);
+  d.folio = folio;
+  return d;
+}
+function fill(d) {
+  TXT.forEach(k => $(k).value = d[k] || '');
+  EXTRAS.forEach(([k]) => $('x-' + k).checked = (d.x || []).includes(k));
+  folio = d.folio || newFolio();
+}
+function newFolio() {
+  const t = new Date();
+  return pad(t.getMonth() + 1, 2) + pad(t.getDate(), 2) + '-' + pad(Math.floor(Math.random() * 900) + 100, 3);
+}
+function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+
+/* ---------- codificar en la liga ---------- */
+const b64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pipe(u8, Stream, mode) { const r = new Response(new Blob([u8]).stream().pipeThrough(new Stream(mode))); return new Uint8Array(await r.arrayBuffer()); }
+async function encode(d) {
+  const raw = new TextEncoder().encode(JSON.stringify(d));
+  if (window.CompressionStream) { try { return 'z' + b64(await pipe(raw, CompressionStream, 'deflate-raw')); } catch (e) {} }
+  return 'b' + b64(raw);
+}
+async function decode(s) {
+  let u8 = unb64(s.slice(1));
+  if (s[0] === 'z') u8 = await pipe(u8, DecompressionStream, 'deflate-raw');
+  return JSON.parse(new TextDecoder().decode(u8));
+}
+
+/* ---------- pintar el contrato ---------- */
+function card(d) {
+  const node = $('tpl').content.firstElementChild.cloneNode(true);
+  const f = {};
+  const dt = parseDate(d.fecha);
+  const tot = +d.total || 0, ac = +d.acuenta || 0, ad = Math.max(tot - ac, 0);
+  const pq = PAQ.find(p => p.v === d.paquete);
+  f.folio = d.folio || '';
+  f.mes = dt ? dt.toLocaleDateString('es-MX', {month: 'long'}) : 'Fecha';
+  f.dia = dt ? dt.getDate() : '--';
+  f.dsem = dt ? dt.toLocaleDateString('es-MX', {weekday: 'long'}) : '';
+  f.fechaCorta = dt ? dt.toLocaleDateString('es-MX', {day: '2-digit', month: '2-digit', year: 'numeric'}) : '';
+  f.hora12 = d.hora ? hora12(d.hora) : '';
+  f.titulo = (d.tipo || 'Tu evento') + (d.festejado ? ' de ' + d.festejado : '');
+  f.horaTxt = (dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) : 'Fecha por confirmar') + (d.hora ? ' · ' + hora12(d.hora) : '');
+  ['festejado','talla','personaje','telefono','calle','mz','lt','col','entre','fachada','zaguan','regalos','obs','contratante'].forEach(k => f[k] = d[k] || '');
+  f.paqTxt = pq && pq.v ? pq.n.replace(' · ', ' — ') : '';
+  f.firmaCli = d.contratante || '';
+  f.totalTxt = money(tot); f.acuentaTxt = money(ac); f.adeudaTxt = tot && !ad ? 'Liquidado' : money(ad);
+  f.stamp = tot && !ad ? 'LIQUIDADO' : ac ? 'FECHA APARTADA' : 'PENDIENTE DE ANTICIPO';
+  node.querySelectorAll('[data-f]').forEach(el => {
+    const k = el.dataset.f;
+    if (k === 'extras') {
+      EXTRAS.forEach(([x, n]) => { const s = document.createElement('span'), i = document.createElement('i'); i.textContent = (d.x || []).includes(x) ? '✓' : ''; s.append(i, n); el.append(s); });
+    } else if (k === 'dueBox') {
+      el.className = tot && !ad ? 'ok' : ad ? 'due' : '';
+    } else if (k === 'stamp') {
+      el.textContent = f.stamp; if (!(tot && !ad) && !ac) el.classList.add('pend');
+    } else if (k in f) el.textContent = f[k];
+  });
+  return node;
+}
+function hora12(h) { const [H, M] = h.split(':').map(Number); return ((H % 12) || 12) + ':' + pad(M || 0, 2) + (H < 12 ? ' a. m.' : ' p. m.'); }
+
+/* ---------- imagen ---------- */
+async function shot(el) {
+  if (!window.html2canvas) { toast('Espera un segundo y vuelve a intentar'); return null; }
+  await document.fonts.ready;
+  const box = document.createElement('div'); box.className = 'shotbox';
+  const cl = el.cloneNode(true); box.append(cl); document.body.append(box);
+  try {
+    const c = await html2canvas(cl, {scale: 2, backgroundColor: null, useCORS: true, windowWidth: 1200});
+    return await new Promise(r => c.toBlob(r, 'image/png'));
+  } finally { box.remove(); }
+}
+const fileName = d => 'Contrato-Malabarin-' + (d.folio || 'evento') + '.png';
+async function download(el, d) {
+  const b = await shot(el); if (!b) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName(d);
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function share(el, d, text) {
+  const b = await shot(el); if (!b) return;
+  const file = new File([b], fileName(d), {type: 'image/png'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], text}); } catch (e) {}
+  } else { toast('Tu navegador no comparte imágenes; usa Descargar'); download(el, d); }
+}
+
+/* ---------- editor ---------- */
+let current = null, link = '';
+function waText(d, url) {
+  const dt = parseDate(d.fecha), tot = +d.total || 0, ac = +d.acuenta || 0;
+  return `Hola ${d.contratante || ''}, gracias por contratar al Payaso Malabarín 🎈\n\n` +
+    `Tu contrato (folio ${d.folio}):\n` +
+    `📅 ${dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long'}) : 'Fecha por confirmar'}${d.hora ? ' a las ' + hora12(d.hora) : ''}\n` +
+    `💵 Presupuesto ${money(tot)} · A cuenta ${money(ac)} · Adeuda ${money(Math.max(tot - ac, 0))}\n\n` +
+    `Aquí puedes ver tu contrato con el reglamento y descargarlo:\n${url}`;
+}
+function waHref(d, url) {
+  const ph = (d.telefono || '').replace(/\D/g, '').slice(-10);
+  return 'https://wa.me/' + (ph.length === 10 ? '52' + ph : '') + '?text=' + encodeURIComponent(waText(d, url));
+}
+let tm;
+function update() {
+  const d = read(); current = d;
+  const tot = +d.total || 0, ac = +d.acuenta || 0;
+  $('adeudaOut').textContent = tot && ac >= tot ? 'Liquidado' : money(Math.max(tot - ac, 0));
+  $('antHint').textContent = tot ? 'Anticipo sugerido del 30%: ' + money(tot * .3) + '.' : 'El anticipo del 30% aparta la fecha.';
+  $('slot').replaceChildren(card(d));
+  clearTimeout(tm);
+  tm = setTimeout(async () => {
+    link = SITE + '#c=' + await encode(d);
+    $('link').value = link;
+    const h = waHref(d, link);
+    $('sendWa').href = h; $('barWa').href = h;
+    try { localStorage.setItem('malabarin-draft', JSON.stringify(d)); } catch (e) {}
+  }, 250);
+}
+function valid() {
+  const d = read(), miss = [];
+  if (!d.contratante) miss.push('contratante'); if (!d.fecha) miss.push('fecha'); if (!d.hora) miss.push('hora'); if (!d.total) miss.push('presupuesto');
+  $('err').hidden = !miss.length; $('err').textContent = 'Falta: ' + miss.join(', ') + '.';
+  if (miss.length) { $(miss[0] === 'presupuesto' ? 'total' : miss[0]).focus(); toast('Llena los campos marcados con *'); }
+  return !miss.length;
+}
+function saveRecent(d) {
+  try {
+    const l = JSON.parse(localStorage.getItem('malabarin-recent') || '[]').filter(x => x.folio !== d.folio);
+    l.unshift(d); localStorage.setItem('malabarin-recent', JSON.stringify(l.slice(0, 40))); renderRecent();
+  } catch (e) {}
+}
+function renderRecent() {
+  let l = []; try { l = JSON.parse(localStorage.getItem('malabarin-recent') || '[]'); } catch (e) {}
+  $('recent').hidden = !l.length;
+  const ul = $('recentList'); ul.replaceChildren();
+  l.forEach((d, i) => {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), bt = document.createElement('button');
+    b.textContent = (d.contratante || 'Sin nombre') + ' · ' + (d.folio || '');
+    const dt = parseDate(d.fecha); s.textContent = dt ? dt.toLocaleDateString('es-MX', {day: 'numeric', month: 'short'}) : '';
+    bt.type = 'button'; bt.textContent = 'Abrir'; bt.onclick = () => { fill(d); update(); scrollTo({top: 0, behavior: 'smooth'}); };
+    li.append(b, s, bt); ul.append(li);
+  });
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); }
+
+$('form').addEventListener('input', e => {
+  if (e.target.id === 'paquete') { const p = PAQ.find(x => x.v === e.target.value); if (p && p.p) { $('total').value = p.p; if (!$('acuenta').value) $('acuenta').value = Math.round(p.p * .3); } }
+  update();
+});
+$('form').addEventListener('change', update);
+$('form').addEventListener('submit', e => e.preventDefault());
+const onSend = e => { if (!valid()) { e.preventDefault(); return; } saveRecent(read()); };
+$('sendWa').addEventListener('click', onSend); $('barWa').addEventListener('click', onSend);
+const onDl = () => { if (valid()) { saveRecent(read()); download($('slot').firstElementChild, read()); } };
+$('dl').onclick = onDl; $('barDl').onclick = onDl;
+$('share').onclick = () => { if (valid()) { const d = read(); saveRecent(d); share($('slot').firstElementChild, d, waText(d, link)); } };
+$('copy').onclick = async () => { if (!valid()) return; saveRecent(read()); try { await navigator.clipboard.writeText(link); toast('Liga copiada'); } catch (e) { $('link').select(); toast('Selecciona y copia la liga'); } };
+$('nuevo').onclick = () => { fill({}); $('err').hidden = true; update(); try { localStorage.removeItem('malabarin-draft'); } catch (e) {} scrollTo({top: 0, behavior: 'smooth'}); };
+
+/* ---------- arranque ---------- */
+async function start() {
+  const h = location.hash;
+  if (h.startsWith('#c=')) {
+    $('editor').hidden = true; $('bar').hidden = true; $('client').hidden = false; $('ttl').textContent = 'Tu contrato';
+    try {
+      const d = await decode(h.slice(3));
+      const el = card(d); $('cslot').append(el);
+      $('cdl').onclick = () => download(el, d);
+      $('cshare').onclick = () => share(el, d, 'Mi contrato con Payaso Malabarín');
+      $('cwa').href = 'https://wa.me/525539097332?text=' + encodeURIComponent(`Hola Malabarín, tengo una duda sobre mi contrato (folio ${d.folio || ''}).`);
+      document.title = 'Contrato ' + (d.folio || '') + ' · Payaso Malabarín';
+    } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = true; }
+    return;
+  }
+  let d = {}; try { d = JSON.parse(localStorage.getItem('malabarin-draft') || '{}'); } catch (e) {}
+  fill(d); update(); renderRecent();
+}
+addEventListener('hashchange', () => location.reload());
+start();
+}
+</script>
+</body>
+</html>
