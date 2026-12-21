@@ -150,6 +150,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
         <div class="f">Adeuda<div class="out" id="adeudaOut">$0</div></div>
       </div>
       <p class="hint" id="antHint">El anticipo del 30% aparta la fecha.</p>
+      <label class="f" style="margin-top:12px">Liga de pago en el mensaje (Mercado Pago)<select id="cobro"><option value="auto">Automático: anticipo 30% si no ha pagado, si no lo que resta</option><option value="total">Todo lo que debe</option><option value="no">No mandar liga de pago</option></select></label>
       <p class="err" id="err" hidden></p>
     </fieldset>
   </form>
@@ -345,7 +346,7 @@ const PAQ = [
   {v:'otro',n:'Otro / personalizado',p:0}
 ];
 const EXTRAS = [['audio','Con audio'],['botarga','Botarga'],['luces','Con luces'],['escenario','Escenario'],['pinta','Pinta carita'],['batucada','Batucada'],['burbujas','Show de burbujas']];
-const TXT = ['contratante','telefono','festejado','edad','personaje','fecha','hora','tipo','calle','mz','lt','col','entre','fachada','zaguan','paquete','regalos','obs','total','acuenta'];
+const TXT = ['cobro','contratante','telefono','festejado','edad','personaje','fecha','hora','tipo','calle','mz','lt','col','entre','fachada','zaguan','paquete','regalos','obs','total','acuenta'];
 const $ = id => document.getElementById(id);
 const money = n => '$' + Math.round(+n || 0).toLocaleString('es-MX');
 const pad = (n, l) => String(n).padStart(l, '0');
@@ -364,7 +365,7 @@ function read() {
 }
 function fill(d) {
   if (d.talla && !d.edad) d = {...d, edad: d.talla};
-  TXT.forEach(k => $(k).value = d[k] || '');
+  TXT.forEach(k => $(k).value = d[k] || (k === 'cobro' ? 'auto' : ''));
   EXTRAS.forEach(([k]) => $('x-' + k).checked = (d.x || []).includes(k));
   folio = d.folio || newFolio();
 }
@@ -452,21 +453,29 @@ async function share(el, d, text) {
 
 /* ---------- editor ---------- */
 let current = null, link = '';
-function waText(d, url) {
+function payPlan(d, mode) {
+  const tot = +d.total || 0, ac = +d.acuenta || 0, due = Math.max(tot - ac, 0);
+  mode = mode || d.cobro || 'auto';
+  if (!due || mode === 'no') return null;
+  if (mode === 'total' || ac) return {mode, concepto: ac ? 'lo que resta' : 'el total', monto: due};
+  return {mode, concepto: 'tu anticipo (30%)', monto: Math.min(Math.round(tot * .3), due)};
+}
+const payLink = (d, code) => SITE + '?pagar=' + (d.cobro || 'auto') + '&c=' + code;
+function waText(d, url, plink) {
   const dt = parseDate(d.fecha), tot = +d.total || 0, ac = +d.acuenta || 0;
   return `¡Hola ${d.contratante || ''}! 😀 Gracias por contratar al Payaso Malabarín 🎈\n\n` +
     `Tu contrato (folio ${d.folio}):\n` +
     `📅 ${dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long'}) : 'Fecha por confirmar'}${d.hora ? ' a las ' + hora12(d.hora) : ''}\n` +
     `💵 Presupuesto ${money(tot)} · A cuenta ${money(ac)} · Adeuda ${money(Math.max(tot - ac, 0))}\n\n` +
-    (tot - ac > 0 ? `Te comparto mis datos para que puedas transferirme dinero 👇\n\n- CLABE: 722969010798924616\n- Beneficiario: Oscar Gilberto Olguin Castillo\n- Institución: Mercado Pago W\n\nMándame tu comprobante por aquí 🙌\n\n` : '') +
-    (tot - ac > 0 ? `💳 También puedes pagar en línea con tarjeta u OXXO desde tu contrato.\n\n` : '') +
+    (plink && payPlan(d) ? `💳 Paga aquí ${payPlan(d).concepto} de ${money(payPlan(d).monto)} con tarjeta, OXXO o Mercado Pago:\n${plink}\n\n` : '') +
+    (tot - ac > 0 ? `O si prefieres transferencia, te comparto mis datos para que puedas transferirme dinero 👇\n\n- CLABE: 722969010798924616\n- Beneficiario: Oscar Gilberto Olguin Castillo\n- Institución: Mercado Pago W\n\nMándame tu comprobante por aquí 🙌\n\n` : '') +
     `Aquí puedes ver tu contrato con el reglamento y descargarlo:\n${url}`;
 }
-function waHref(d, url) {
+function waHref(d, url, plink) {
   const ph = (d.telefono || '').replace(/\D/g, '').slice(-10);
-  return 'https://wa.me/' + (ph.length === 10 ? '52' + ph : '') + '?text=' + encodeURIComponent(waText(d, url));
+  return 'https://wa.me/' + (ph.length === 10 ? '52' + ph : '') + '?text=' + encodeURIComponent(waText(d, url, plink));
 }
-let tm;
+let tm, plink = '';
 function update() {
   const d = read(); current = d;
   const tot = +d.total || 0, ac = +d.acuenta || 0;
@@ -475,9 +484,10 @@ function update() {
   $('slot').replaceChildren(card(d));
   clearTimeout(tm);
   tm = setTimeout(async () => {
-    link = SITE + '#c=' + await encode(d);
+    const code = await encode(d);
+    link = SITE + '#c=' + code; plink = payLink(d, code);
     $('link').value = link;
-    const h = waHref(d, link);
+    const h = waHref(d, link, plink);
     $('sendWa').href = h; $('barWa').href = h;
     try { localStorage.setItem('malabarin-draft', JSON.stringify(d)); } catch (e) {}
   }, 250);
@@ -519,11 +529,25 @@ const onSend = e => { if (!valid()) { e.preventDefault(); return; } saveRecent(r
 $('sendWa').addEventListener('click', onSend); $('barWa').addEventListener('click', onSend);
 const onDl = () => { if (valid()) { saveRecent(read()); download($('slot').firstElementChild, read()); } };
 $('dl').onclick = onDl; $('barDl').onclick = onDl;
-$('share').onclick = () => { if (valid()) { const d = read(); saveRecent(d); share($('slot').firstElementChild, d, waText(d, link)); } };
+$('share').onclick = () => { if (valid()) { const d = read(); saveRecent(d); share($('slot').firstElementChild, d, waText(d, link, plink)); } };
 $('copy').onclick = async () => { if (!valid()) return; saveRecent(read()); try { await navigator.clipboard.writeText(link); toast('Liga copiada'); } catch (e) { $('link').select(); toast('Selecciona y copia la liga'); } };
 $('nuevo').onclick = () => { fill({}); $('err').hidden = true; update(); try { localStorage.removeItem('malabarin-draft'); } catch (e) {} scrollTo({top: 0, behavior: 'smooth'}); };
 
 /* ---------- Mercado Pago ---------- */
+async function goPay(d, code, monto, concepto) {
+  const r = await fetch('/api/pago', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({monto, folio: d.folio, festejado: d.festejado, concepto, c: code})});
+  const j = await r.json();
+  if (!r.ok || !j.url) throw new Error(j.error || 'error');
+  location.href = j.url;
+}
+async function autoPay(d, code, mode) {
+  const p = payPlan(d, mode); if (!p) return false;
+  const box = $('cpaid'); box.hidden = false; box.className = 'paid paid--wait';
+  box.textContent = 'Abriendo Mercado Pago para pagar ' + p.concepto + ' de ' + money(p.monto) + '…';
+  try { await goPay(d, code, p.monto, p.concepto.replace('tu ', '')); return true; }
+  catch (e) { box.className = 'paid paid--err'; box.textContent = 'No se pudo abrir Mercado Pago. Usa el botón de abajo o paga por transferencia.'; return false; }
+}
 function payUI(d, code, qs) {
   const st = qs.get('pago'), mpSt = qs.get('collection_status') || qs.get('status');
   const box = $('cpaid');
@@ -540,13 +564,7 @@ function payUI(d, code, qs) {
     b.textContent = label + ' · ' + money(monto) + ' MXN';
     b.onclick = async () => {
       const old = b.textContent; b.disabled = true; b.textContent = 'Abriendo Mercado Pago…';
-      try {
-        const r = await fetch('/api/pago', {method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({monto, folio: d.folio, festejado: d.festejado, concepto: label.replace('Pagar ', ''), c: code})});
-        const j = await r.json();
-        if (!r.ok || !j.url) throw new Error(j.error || 'error');
-        location.href = j.url;
-      } catch (e) { toast('No se pudo abrir Mercado Pago. Intenta de nuevo o paga por transferencia.'); b.disabled = false; b.textContent = old; }
+      try { await goPay(d, code, monto, label.replace('Pagar ', '')); } catch (e) { toast('No se pudo abrir Mercado Pago. Intenta de nuevo o paga por transferencia.'); b.disabled = false; b.textContent = old; }
     };
     wrap.append(b);
   });
@@ -569,6 +587,7 @@ async function start() {
       const due = Math.max((+d.total || 0) - (+d.acuenta || 0), 0);
       $('cdue').textContent = due ? money(due) + ' pesos mexicanos' : 'Liquidado';
       $('ccomp').href = 'https://wa.me/525539097332?text=' + encodeURIComponent(`Hola Malabarín, te envío el comprobante de mi transferencia (folio ${d.folio || ''}).`);
+      if (qs.get('pagar') && !qs.get('pago') && !qs.get('collection_status') && await autoPay(d, h.slice(3), qs.get('pagar'))) return;
       payUI(d, h.slice(3), qs);
       $('cclabe').onclick = async () => { try { await navigator.clipboard.writeText('722969010798924616'); toast('CLABE copiada'); } catch (e) { toast('CLABE: 722969010798924616'); } };
     } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = $('ctr').hidden = true; $('cmp').hidden = true; }
