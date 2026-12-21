@@ -184,16 +184,27 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 .tr dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
 .tr dt{font-weight:800;color:var(--muted);font-size:14px}.tr dd{margin:0;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tr dd b{font-size:18px;letter-spacing:.02em}.tr .btn--line{padding:9px 14px;min-height:40px;font-size:14px}
+.mp{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px -24px rgba(14,24,86,.5);border:3px solid #00b1ea}
+.mp h2{font-size:22px;color:var(--navy)}.mp p{margin:0;color:var(--muted);font-weight:700;font-size:14px}
+.btn--mp{background:#009ee3;font-size:18px;padding:18px}.btn--mp:hover{background:#0087c2}.btn--mp.sec{background:#fff;color:#0077b3;box-shadow:inset 0 0 0 2px #009ee3;font-size:16px;padding:14px}
+.paid{border-radius:18px;padding:16px 18px;font-weight:800;text-align:center}
+.paid--ok{background:#e4f6ea;color:var(--green-d)}.paid--wait{background:#fff7d6;color:#7a5b00}.paid--err{background:#ffecee;color:var(--red)}
 </style>
 <main class="cv" id="client" hidden>
+  <div class="paid" id="cpaid" hidden></div>
   <div id="cslot"></div>
+  <section class="mp" id="cmp" hidden>
+    <h2>Paga en línea con Mercado Pago</h2>
+    <p>Con tarjeta de débito o crédito, efectivo en OXXO o tu saldo de Mercado Pago. Es seguro: pagas en la página de Mercado Pago.</p>
+    <div id="cmpBtns" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
   <div class="cv__acts">
     <button class="btn" type="button" id="cdl">Descargar imagen</button>
     <button class="btn btn--line" type="button" id="cshare">Compartir</button>
     <a class="btn btn--wa" id="cwa" href="https://wa.me/525539097332" target="_blank" rel="noopener">Escribir a Malabarín por WhatsApp</a>
   </div>
   <section class="tr" id="ctr">
-    <h2>¿Quieres pagar por transferencia?</h2>
+    <h2>¿Prefieres pagar por transferencia?</h2>
     <dl><dt>CLABE</dt><dd><b>722 969 010 798 924 616</b><button class="btn btn--line" type="button" id="cclabe">Copiar CLABE</button></dd>
     <dt>Institución</dt><dd>Mercado Pago W</dd><dt>Beneficiario</dt><dd>Oscar Gilberto Olguin Castillo</dd><dt>Monto pendiente</dt><dd id="cdue"></dd></dl>
     <a class="btn btn--wa" id="ccomp" href="https://wa.me/525539097332" target="_blank" rel="noopener">Enviar mi comprobante por WhatsApp</a>
@@ -448,6 +459,7 @@ function waText(d, url) {
     `📅 ${dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long'}) : 'Fecha por confirmar'}${d.hora ? ' a las ' + hora12(d.hora) : ''}\n` +
     `💵 Presupuesto ${money(tot)} · A cuenta ${money(ac)} · Adeuda ${money(Math.max(tot - ac, 0))}\n\n` +
     (tot - ac > 0 ? `Te comparto mis datos para que puedas transferirme dinero 👇\n\n- CLABE: 722969010798924616\n- Beneficiario: Oscar Gilberto Olguin Castillo\n- Institución: Mercado Pago W\n\nMándame tu comprobante por aquí 🙌\n\n` : '') +
+    (tot - ac > 0 ? `💳 También puedes pagar en línea con tarjeta u OXXO desde tu contrato.\n\n` : '') +
     `Aquí puedes ver tu contrato con el reglamento y descargarlo:\n${url}`;
 }
 function waHref(d, url) {
@@ -511,9 +523,40 @@ $('share').onclick = () => { if (valid()) { const d = read(); saveRecent(d); sha
 $('copy').onclick = async () => { if (!valid()) return; saveRecent(read()); try { await navigator.clipboard.writeText(link); toast('Liga copiada'); } catch (e) { $('link').select(); toast('Selecciona y copia la liga'); } };
 $('nuevo').onclick = () => { fill({}); $('err').hidden = true; update(); try { localStorage.removeItem('malabarin-draft'); } catch (e) {} scrollTo({top: 0, behavior: 'smooth'}); };
 
+/* ---------- Mercado Pago ---------- */
+function payUI(d, code, qs) {
+  const st = qs.get('pago'), mpSt = qs.get('collection_status') || qs.get('status');
+  const box = $('cpaid');
+  if (st === 'ok' || mpSt === 'approved') { box.hidden = false; box.className = 'paid paid--ok'; box.textContent = '¡Pago recibido! Gracias. Malabarín ya recibió tu pago por Mercado Pago.'; }
+  else if (st === 'pendiente' || mpSt === 'pending' || mpSt === 'in_process') { box.hidden = false; box.className = 'paid paid--wait'; box.textContent = 'Tu pago está pendiente. Si pagaste en OXXO, se confirma cuando se acredite.'; }
+  else if (st === 'error') { box.hidden = false; box.className = 'paid paid--err'; box.textContent = 'El pago no se completó. Puedes intentarlo de nuevo o pagar por transferencia.'; }
+  const tot = +d.total || 0, ac = +d.acuenta || 0, due = Math.max(tot - ac, 0);
+  if (!due || st === 'ok' || mpSt === 'approved') return;
+  const opts = ac ? [['Pagar lo que resta', due]] : [['Pagar anticipo (30%)', Math.round(tot * .3)], ['Pagar el total', due]];
+  const wrap = $('cmpBtns'); wrap.replaceChildren();
+  opts.forEach(([label, monto], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn--mp' + (i ? ' sec' : '');
+    b.textContent = label + ' · ' + money(monto) + ' MXN';
+    b.onclick = async () => {
+      const old = b.textContent; b.disabled = true; b.textContent = 'Abriendo Mercado Pago…';
+      try {
+        const r = await fetch('/api/pago', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({monto, folio: d.folio, festejado: d.festejado, concepto: label.replace('Pagar ', ''), c: code})});
+        const j = await r.json();
+        if (!r.ok || !j.url) throw new Error(j.error || 'error');
+        location.href = j.url;
+      } catch (e) { toast('No se pudo abrir Mercado Pago. Intenta de nuevo o paga por transferencia.'); b.disabled = false; b.textContent = old; }
+    };
+    wrap.append(b);
+  });
+  $('cmp').hidden = false;
+}
+
 /* ---------- arranque ---------- */
 async function start() {
-  const h = location.hash;
+  const qs = new URLSearchParams(location.search);
+  const h = location.hash.startsWith('#c=') ? location.hash : (qs.get('c') ? '#c=' + qs.get('c') : '');
   if (h.startsWith('#c=')) {
     $('editor').hidden = true; $('bar').hidden = true; $('client').hidden = false; $('ttl').textContent = 'Tu contrato';
     try {
@@ -526,8 +569,9 @@ async function start() {
       const due = Math.max((+d.total || 0) - (+d.acuenta || 0), 0);
       $('cdue').textContent = due ? money(due) + ' pesos mexicanos' : 'Liquidado';
       $('ccomp').href = 'https://wa.me/525539097332?text=' + encodeURIComponent(`Hola Malabarín, te envío el comprobante de mi transferencia (folio ${d.folio || ''}).`);
+      payUI(d, h.slice(3), qs);
       $('cclabe').onclick = async () => { try { await navigator.clipboard.writeText('722969010798924616'); toast('CLABE copiada'); } catch (e) { toast('CLABE: 722969010798924616'); } };
-    } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = $('ctr').hidden = true; }
+    } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = $('ctr').hidden = true; $('cmp').hidden = true; }
     return;
   }
   let d = {}; try { d = JSON.parse(localStorage.getItem('malabarin-draft') || '{}'); } catch (e) {}
