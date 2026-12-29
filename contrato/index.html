@@ -235,6 +235,10 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
     <input id="q" type="search" placeholder="Buscar por nombre, festejado, folio o colonia" aria-label="Buscar contrato">
     <select id="flt" aria-label="Filtrar"><option value="up">Próximos</option><option value="due">Con saldo pendiente</option><option value="past">Pasados</option><option value="all">Todos</option></select>
   </div>
+  <div class="box imp"><h2>Recuperar un contrato</h2>
+    <p class="hint" style="margin:0 0 8px">Pega la liga del contrato que le mandaste al cliente por WhatsApp y se agrega a tu lista.</p>
+    <div class="tool"><input id="impLink" type="url" placeholder="https://payaso-malabarin.vercel.app/contrato/#c=..." aria-label="Liga del contrato"><button class="btn" type="button" id="impBtn">Agregar a mis contratos</button></div>
+  </div>
   <div class="cards" id="cards"></div>
   <div class="bk">Los contratos se guardan en este celular o computadora.
     <button class="mini" type="button" id="bkDown">Descargar respaldo</button>
@@ -724,6 +728,19 @@ function show(v) {
 }
 $('tabEd').onclick = () => show('editor'); $('tabPanel').onclick = () => show('panel');
 $('q').oninput = () => { openFolio = null; renderRecent(); }; $('flt').onchange = renderRecent;
+$('impBtn').onclick = async () => {
+  const txt = $('impLink').value.trim();
+  const m = /[#?&]c=([A-Za-z0-9_\-]+)/.exec(txt);
+  if (!m) { toast('Esa liga no es de un contrato'); return; }
+  try {
+    const d = await decode(m[1]);
+    if (!d || typeof d !== 'object') throw 0;
+    if (!d.folio) d.folio = newFolio();
+    const had = loadAll().some(x => x.folio === d.folio);
+    saveRecent(d); $('impLink').value = ''; $('flt').value = 'all'; $('q').value = ''; renderRecent();
+    toast(had ? 'Ese contrato ya estaba: se actualizó' : 'Contrato agregado: ' + (d.contratante || d.folio));
+  } catch (e) { toast('No se pudo leer esa liga. Revisa que esté completa.'); }
+};
 $('bkDown').onclick = () => {
   const b = new Blob([JSON.stringify({app: 'malabarin-contratos', v: 1, fecha: new Date().toISOString(), contratos: loadAll()}, null, 1)], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'respaldo-contratos-malabarin-' + todayIso() + '.json'; document.body.append(a); a.click(); a.remove();
