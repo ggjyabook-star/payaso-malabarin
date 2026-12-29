@@ -50,6 +50,11 @@ button,input,select,textarea{font:inherit;color:inherit}
   <a href="../" id="toSite">Ir al sitio</a>
 </div></header>
 
+<nav class="tabs" id="tabs">
+  <button type="button" class="tab on" data-v="editor" id="tabEd">Nuevo / editar</button>
+  <button type="button" class="tab" data-v="panel" id="tabPanel">Mis contratos <b id="cnt">0</b></button>
+</nav>
+
 <!-- ============ EDITOR ============ -->
 <style>
 .ed{width:min(1240px,100% - 32px);margin:22px auto 120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:28px;align-items:start}
@@ -164,9 +169,77 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
       <button class="btn btn--line" type="button" id="share">Compartir imagen</button>
     </div>
     <div class="linkbox"><input id="link" readonly aria-label="Liga del contrato"><button class="btn btn--line" type="button" id="copy">Copiar</button></div>
-    <button class="btn btn--pink" type="button" id="nuevo">Nuevo contrato</button>
-    <section class="recent" id="recent" hidden><h3>Contratos recientes</h3><ul id="recentList"></ul><p class="hint">Se guardan en este celular o computadora.</p></section>
+    <div class="acts"><button class="btn" type="button" id="guardar">Guardar contrato</button><button class="btn btn--pink" type="button" id="nuevo">Nuevo contrato</button></div>
   </aside>
+</main>
+
+
+<!-- ============ PANEL ============ -->
+<style>
+.tabs{width:min(1240px,100% - 32px);margin:16px auto 0;display:flex;gap:8px}
+.tab{border:0;border-radius:999px;padding:12px 18px;min-height:46px;font:800 16px/1 var(--body);background:#fff;color:var(--navy);cursor:pointer;box-shadow:inset 0 0 0 2px var(--line)}
+.tab b{display:inline-block;min-width:24px;padding:3px 7px;border-radius:999px;background:var(--pink);color:#fff;font-size:13px;margin-left:4px}
+.tab.on{background:var(--navy);color:#fff;box-shadow:none}
+.pn{width:min(1240px,100% - 32px);margin:18px auto 80px;display:flex;flex-direction:column;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#fff;border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:800 30px/1.05 var(--head);color:var(--navy)}
+.stat span{font-size:13px;font-weight:800;color:var(--muted)}
+.stat.alert b{color:var(--red)}
+.box{background:#fff;border-radius:18px;padding:14px 16px}
+.box h2{font-size:21px;color:var(--navy);margin-bottom:8px}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-top:1px solid var(--line);padding:9px 0}
+.rl .when{font-weight:900;font-size:13px;border-radius:999px;padding:4px 10px;background:#eef1ff;color:var(--navy);white-space:nowrap}
+.rl .when.late{background:#ffecee;color:var(--red)}.rl .when.today{background:#fff2cc;color:#8a5a00}
+.rl .what{flex:1 1 220px;font-weight:700}.rl .what small{display:block;color:var(--muted);font-weight:700}
+.mini{border:0;background:#eef1ff;color:var(--navy);font-weight:800;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.mini--ok{background:#e4f6ea;color:var(--green-d)}.mini--wa{background:var(--green);color:#fff}.mini--del{background:#ffecee;color:var(--red)}
+.tool{display:flex;flex-wrap:wrap;gap:10px}
+.tool input,.tool select{border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;font-weight:700;background:#fff}
+.tool input{flex:1 1 220px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+.cc{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px -26px rgba(14,24,86,.6)}
+.cc.past{opacity:.75}
+.cc__top{display:flex;gap:12px;align-items:center}
+.cc__d{width:62px;flex:none;border-radius:12px;overflow:hidden;text-align:center;background:#f2f4ff}
+.cc__d i{display:block;font-style:normal;background:var(--red);color:#fff;font:800 11px/1 var(--body);padding:5px 0;text-transform:uppercase}
+.cc__d b{display:block;font:800 26px/1.15 var(--head);color:var(--navy)}
+.cc__n{flex:1}.cc__n h3{font-size:19px;color:var(--ink)}.cc__n p{margin:2px 0 0;font-size:14px;font-weight:700;color:var(--muted)}
+.pill{font-size:12px;font-weight:900;border-radius:999px;padding:5px 10px;white-space:nowrap;align-self:flex-start}
+.pill.ok{background:#e4f6ea;color:var(--green-d)}.pill.due{background:#ffecee;color:var(--red)}.pill.no{background:#fff2cc;color:#8a5a00}
+.cc__acts{display:flex;flex-wrap:wrap;gap:8px}
+.cc__more{border-top:2px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.cc__more textarea{border:2px solid var(--line);border-radius:12px;padding:10px;font:600 15px/1.4 var(--body);min-height:70px;resize:vertical;width:100%}
+.cc__more h4{margin:4px 0 0;font:800 15px/1 var(--body);color:var(--navy)}
+.rem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'ck ti x' '. di cal';gap:6px 8px;align-items:center;padding:8px;border-radius:12px;background:#f7f8ff}
+.rem>:nth-child(1){grid-area:ck}.rem>:nth-child(2){grid-area:di}.rem>:nth-child(3){grid-area:ti}.rem>:nth-child(4){grid-area:cal}.rem>:nth-child(5){grid-area:x}
+.rem input[type=date],.rem input[type=text]{border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px;font-weight:700;width:100%}
+.rem input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.rem.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ffecee;border-radius:12px;padding:10px;font-weight:800;color:var(--red)}
+.empty{text-align:center;color:var(--muted);font-weight:700;padding:28px 10px}
+.bk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted);font-weight:700}
+.pay-top{background:#fff;border:3px solid #009ee3;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pay-top p{margin:0;font-weight:800;color:var(--ink)}
+</style>
+<main class="pn" id="panel" hidden>
+  <div class="stats">
+    <div class="stat"><b id="stUp">0</b><span>Eventos próximos</span></div>
+    <div class="stat"><b id="stDue">$0</b><span>Por cobrar (MXN)</span></div>
+    <div class="stat" id="stRemBox"><b id="stRem">0</b><span>Recordatorios para hoy o vencidos</span></div>
+  </div>
+  <section class="box" id="remBox"><h2>Recordatorios</h2><ul class="rl" id="remList"></ul></section>
+  <div class="tool">
+    <input id="q" type="search" placeholder="Buscar por nombre, festejado, folio o colonia" aria-label="Buscar contrato">
+    <select id="flt" aria-label="Filtrar"><option value="up">Próximos</option><option value="due">Con saldo pendiente</option><option value="past">Pasados</option><option value="all">Todos</option></select>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="bk">Los contratos se guardan en este celular o computadora.
+    <button class="mini" type="button" id="bkDown">Descargar respaldo</button>
+    <label class="mini" for="bkFile">Restaurar respaldo</label><input id="bkFile" type="file" accept=".json,application/json" hidden>
+  </div>
 </main>
 
 <div class="bar" id="bar">
@@ -193,6 +266,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 </style>
 <main class="cv" id="client" hidden>
   <div class="paid" id="cpaid" hidden></div>
+  <section class="pay-top" id="cpayTop" hidden><p id="cpayTxt"></p><button class="btn btn--mp" type="button" id="cpayBtn"></button><p style="font-size:13px;color:var(--muted)">Revisa tu contrato abajo. El pago se hace en la página segura de Mercado Pago.</p></section>
   <div id="cslot"></div>
   <section class="mp" id="cmp" hidden>
     <h2>Paga en línea con Mercado Pago</h2>
@@ -499,24 +573,172 @@ function valid() {
   if (miss.length) { $(miss[0] === 'presupuesto' ? 'total' : miss[0]).focus(); toast('Llena los campos marcados con *'); }
   return !miss.length;
 }
+const KEY = 'malabarin-recent';
+function loadAll() { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function saveAll(l) { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 1000))); return true; } catch (e) { toast('No se pudo guardar en este navegador'); return false; } }
 function saveRecent(d) {
-  try {
-    const l = JSON.parse(localStorage.getItem('malabarin-recent') || '[]').filter(x => x.folio !== d.folio);
-    l.unshift(d); localStorage.setItem('malabarin-recent', JSON.stringify(l.slice(0, 40))); renderRecent();
-  } catch (e) {}
+  const l = loadAll(), old = l.find(x => x.folio === d.folio) || {};
+  const rec = {...d, notas: old.notas || '', recs: old.recs || [], creado: old.creado || Date.now(), upd: Date.now()};
+  if (!old.recs && d.fecha) {
+    const ev = parseDate(d.fecha);
+    if (ev) { const r = new Date(ev); r.setDate(r.getDate() - 1); rec.recs = [{id: rid(), f: iso(r), t: 'Confirmar evento con el cliente', ok: false}]; }
+  }
+  saveAll([rec, ...l.filter(x => x.folio !== d.folio)]); renderRecent();
 }
+const rid = () => Math.random().toString(36).slice(2, 9);
+const iso = dt => dt.getFullYear() + '-' + pad(dt.getMonth() + 1, 2) + '-' + pad(dt.getDate(), 2);
+const todayIso = () => iso(new Date());
+function patch(folio, fn) { const l = loadAll(), r = l.find(x => x.folio === folio); if (!r) return; fn(r); r.upd = Date.now(); saveAll(l); }
+function dueOf(d) { const t = +d.total || 0, a = +d.acuenta || 0; return {t, a, due: Math.max(t - a, 0)}; }
+function gcal(title, dateIso, details, hora) {
+  const p = new URLSearchParams({action: 'TEMPLATE', text: title, details: details || '', ctz: 'America/Mexico_City'});
+  const ymd = dateIso.replace(/-/g, '');
+  if (hora) { const [H, M] = hora.split(':').map(Number), e = (H + 2) % 24; p.set('dates', ymd + 'T' + pad(H, 2) + pad(M, 2) + '00/' + ymd + 'T' + pad(e, 2) + pad(M, 2) + '00'); }
+  else { const n = parseDate(dateIso); n.setDate(n.getDate() + 1); p.set('dates', ymd + '/' + iso(n).replace(/-/g, '')); }
+  return 'https://calendar.google.com/calendar/render?' + p.toString();
+}
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+let openFolio = null, confirmFolio = null;
 function renderRecent() {
-  let l = []; try { l = JSON.parse(localStorage.getItem('malabarin-recent') || '[]'); } catch (e) {}
-  $('recent').hidden = !l.length;
-  const ul = $('recentList'); ul.replaceChildren();
-  l.forEach((d, i) => {
-    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), bt = document.createElement('button');
-    b.textContent = (d.contratante || 'Sin nombre') + ' · ' + (d.folio || '');
-    const dt = parseDate(d.fecha); s.textContent = dt ? dt.toLocaleDateString('es-MX', {day: 'numeric', month: 'short'}) : '';
-    bt.type = 'button'; bt.textContent = 'Abrir'; bt.onclick = () => { fill(d); update(); scrollTo({top: 0, behavior: 'smooth'}); };
-    li.append(b, s, bt); ul.append(li);
+  const l = loadAll(), today = todayIso();
+  $('cnt').textContent = l.length;
+  if ($('panel').hidden) return;
+  const up = l.filter(d => (d.fecha || '9999') >= today);
+  $('stUp').textContent = up.length;
+  $('stDue').textContent = money(up.reduce((s, d) => s + dueOf(d).due, 0));
+  // reminders
+  const rems = [];
+  l.forEach(d => (d.recs || []).forEach(r => { if (!r.ok && r.f) rems.push({d, r}); }));
+  rems.sort((a, b) => a.r.f.localeCompare(b.r.f));
+  const lim = iso(new Date(Date.now() + 7 * 864e5));
+  const shown = rems.filter(x => x.r.f <= lim);
+  const hot = rems.filter(x => x.r.f <= today).length;
+  $('stRem').textContent = hot; $('stRemBox').classList.toggle('alert', hot > 0);
+  const ul = $('remList'); ul.replaceChildren();
+  if (!shown.length) ul.append(el('li', '', 'No hay recordatorios para los próximos 7 días.'));
+  shown.forEach(({d, r}) => {
+    const li = el('li'), when = el('span', 'when'), dt = parseDate(r.f);
+    when.textContent = r.f < today ? 'Vencido · ' + dt.toLocaleDateString('es-MX', {day: 'numeric', month: 'short'}) : r.f === today ? 'Hoy' : dt.toLocaleDateString('es-MX', {weekday: 'short', day: 'numeric', month: 'short'});
+    if (r.f < today) when.classList.add('late'); else if (r.f === today) when.classList.add('today');
+    const what = el('span', 'what', r.t || 'Recordatorio'); what.append(el('small', '', (d.contratante || 'Sin nombre') + ' · ' + (d.festejado ? d.festejado + ' · ' : '') + 'Folio ' + d.folio));
+    const done = el('button', 'mini mini--ok', 'Hecho'); done.type = 'button';
+    done.onclick = () => { patch(d.folio, x => { const y = (x.recs || []).find(z => z.id === r.id); if (y) y.ok = true; }); renderRecent(); toast('Recordatorio marcado como hecho'); };
+    const see = el('button', 'mini', 'Ver contrato'); see.type = 'button';
+    see.onclick = () => { openFolio = d.folio; $('flt').value = 'all'; $('q').value = d.folio; renderRecent(); };
+    li.append(when, what, done, see); ul.append(li);
   });
+  // cards
+  const q = $('q').value.trim().toLowerCase(), f = $('flt').value;
+  let list = l.filter(d => {
+    if (q && ![d.contratante, d.festejado, d.folio, d.col, d.telefono, d.tipo].join(' ').toLowerCase().includes(q)) return false;
+    const past = (d.fecha || '9999') < today;
+    if (f === 'up') return !past; if (f === 'past') return past; if (f === 'due') return dueOf(d).due > 0; return true;
+  });
+  list.sort((a, b) => f === 'past' ? (b.fecha || '').localeCompare(a.fecha || '') : (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+  const box = $('cards'); box.replaceChildren();
+  if (!list.length) { box.append(el('p', 'empty', l.length ? 'No hay contratos con ese filtro.' : 'Todavía no hay contratos guardados. Haz uno en "Nuevo / editar" y toca Guardar.')); return; }
+  list.forEach(d => box.append(cardMini(d, today)));
 }
+function cardMini(d, today) {
+  const c = el('article', 'cc'), dt = parseDate(d.fecha), {t, a, due} = dueOf(d);
+  if ((d.fecha || '9999') < today) c.classList.add('past');
+  const top = el('div', 'cc__top'), tile = el('div', 'cc__d');
+  tile.append(el('i', '', dt ? dt.toLocaleDateString('es-MX', {month: 'short'}) : 'Fecha'), el('b', '', dt ? dt.getDate() : '--'));
+  const n = el('div', 'cc__n'); n.append(el('h3', '', d.contratante || 'Sin nombre'));
+  n.append(el('p', '', [d.tipo, d.festejado, d.hora ? hora12(d.hora) : ''].filter(Boolean).join(' · ') || 'Sin datos del evento'));
+  n.append(el('p', '', 'Folio ' + d.folio + (d.col ? ' · ' + d.col : '')));
+  const pill = el('span', 'pill ' + (t && !due ? 'ok' : a ? 'due' : 'no'), t && !due ? 'Liquidado' : a ? 'Debe ' + money(due) : 'Sin anticipo');
+  top.append(tile, n, pill); c.append(top);
+  const pend = (d.recs || []).filter(r => !r.ok).length;
+  const acts = el('div', 'cc__acts');
+  const ed = el('button', 'mini', 'Editar'); ed.type = 'button';
+  ed.onclick = () => { fill(d); update(); show('editor'); toast('Editando folio ' + d.folio); };
+  const wa = el('a', 'mini mini--wa', 'WhatsApp'); wa.target = '_blank'; wa.rel = 'noopener'; wa.href = '#';
+  encode(stripPriv(d)).then(code => { wa.href = waHref(d, SITE + '#c=' + code, payLink(d, code)); });
+  const more = el('button', 'mini', 'Notas y recordatorios' + (pend ? ' (' + pend + ')' : '')); more.type = 'button';
+  more.onclick = () => { openFolio = openFolio === d.folio ? null : d.folio; renderRecent(); };
+  const del = el('button', 'mini mini--del', 'Borrar'); del.type = 'button';
+  del.onclick = () => { confirmFolio = d.folio; renderRecent(); };
+  acts.append(ed, wa, more, del); c.append(acts);
+  if (confirmFolio === d.folio) {
+    const cf = el('div', 'conf', '¿Borrar el contrato de ' + (d.contratante || 'este cliente') + '? No se puede deshacer.');
+    const y = el('button', 'mini mini--del', 'Sí, borrar'), no = el('button', 'mini', 'Cancelar'); y.type = no.type = 'button';
+    y.onclick = () => { saveAll(loadAll().filter(x => x.folio !== d.folio)); confirmFolio = null; renderRecent(); toast('Contrato borrado'); };
+    no.onclick = () => { confirmFolio = null; renderRecent(); };
+    cf.append(y, no); c.append(cf);
+  }
+  if (openFolio === d.folio) c.append(moreBox(d));
+  return c;
+}
+function moreBox(d) {
+  const m = el('div', 'cc__more');
+  m.append(el('h4', '', 'Notas'));
+  const ta = el('textarea'); ta.value = d.notas || ''; ta.placeholder = 'Ej. Llevar bocina grande, el patio es chico, preguntar por Doña Mari…';
+  let tt; ta.oninput = () => { clearTimeout(tt); tt = setTimeout(() => patch(d.folio, x => x.notas = ta.value), 400); };
+  m.append(ta, el('h4', '', 'Recordatorios'));
+  const list = el('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+  const draw = () => {
+    list.replaceChildren();
+    const rec = loadAll().find(x => x.folio === d.folio) || d;
+    const rs = (rec.recs || []).slice().sort((a, b) => (a.f || '').localeCompare(b.f || ''));
+    if (!rs.length) list.append(el('p', 'hint', 'Sin recordatorios. Agrega uno abajo.'));
+    rs.forEach(r => {
+      const row = el('div', 'rem' + (r.ok ? ' done' : ''));
+      const ck = el('input'); ck.type = 'checkbox'; ck.checked = !!r.ok; ck.title = 'Hecho'; ck.setAttribute('aria-label', 'Hecho');
+      const di = el('input'); di.type = 'date'; di.value = r.f || ''; di.setAttribute('aria-label', 'Fecha del recordatorio');
+      const ti = el('input'); ti.type = 'text'; ti.value = r.t || ''; ti.placeholder = '¿Qué hay que hacer?'; ti.setAttribute('aria-label', 'Recordatorio');
+      const cal = el('a', 'mini', 'Calendario'); cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Agregar a Google Calendar';
+      const setCal = () => { cal.href = r.f ? gcal((r.t || 'Recordatorio') + ' · ' + (d.contratante || '') + ' (Malabarín)', r.f, 'Folio ' + d.folio + (d.telefono ? ' · Tel. ' + d.telefono : '')) : '#'; };
+      setCal();
+      const x = el('button', 'mini mini--del', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Quitar recordatorio');
+      const save = () => patch(d.folio, y => { const z = (y.recs || []).find(q => q.id === r.id); if (z) { z.ok = ck.checked; z.f = di.value; z.t = ti.value; } });
+      ck.onchange = () => { r.ok = ck.checked; row.classList.toggle('done', ck.checked); save(); };
+      di.onchange = () => { r.f = di.value; setCal(); save(); };
+      let t2; ti.oninput = () => { r.t = ti.value; setCal(); clearTimeout(t2); t2 = setTimeout(save, 400); };
+      x.onclick = () => { patch(d.folio, y => y.recs = (y.recs || []).filter(q => q.id !== r.id)); draw(); };
+      row.append(ck, di, ti, cal, x); list.append(row);
+    });
+  };
+  draw(); m.append(list);
+  const quick = el('div', 'quick'), ev = parseDate(d.fecha);
+  const add = (f, t) => { patch(d.folio, y => { y.recs = y.recs || []; y.recs.push({id: rid(), f, t, ok: false}); }); draw(); };
+  const off = n => { const x = new Date(ev); x.setDate(x.getDate() + n); return iso(x); };
+  const opts = [['+ Nuevo', () => add(todayIso(), '')]];
+  if (ev) {
+    opts.push(['Confirmar 1 día antes', () => add(off(-1), 'Confirmar evento con el cliente')]);
+    if (dueOf(d).due) opts.push(['Cobrar resto 3 días antes', () => add(off(-3), 'Cobrar lo que resta: ' + money(dueOf(d).due))]);
+    opts.push(['Pedir reseña al día siguiente', () => add(off(1), 'Pedir reseña en Facebook')]);
+  }
+  opts.forEach(([t, fn]) => { const b = el('button', 'mini', t); b.type = 'button'; b.onclick = fn; quick.append(b); });
+  m.append(quick);
+  if (ev) { const ce = el('a', 'mini', 'Poner el evento en mi calendario'); ce.target = '_blank'; ce.rel = 'noopener'; ce.href = gcal('Show Malabarín · ' + (d.festejado || d.contratante || ''), d.fecha, [d.tipo, d.calle, d.col, d.telefono ? 'Tel. ' + d.telefono : ''].filter(Boolean).join(' · '), d.hora); m.append(ce); }
+  return m;
+}
+const stripPriv = d => { const {notas, recs, creado, upd, ...rest} = d; return rest; };
+function show(v) {
+  $('editor').hidden = v !== 'editor'; $('panel').hidden = v !== 'panel'; $('bar').hidden = v !== 'editor';
+  $('tabEd').classList.toggle('on', v === 'editor'); $('tabPanel').classList.toggle('on', v === 'panel');
+  try { sessionStorage.setItem('malabarin-view', v); } catch (e) {}
+  if (v === 'panel') renderRecent();
+  scrollTo({top: 0});
+}
+$('tabEd').onclick = () => show('editor'); $('tabPanel').onclick = () => show('panel');
+$('q').oninput = () => { openFolio = null; renderRecent(); }; $('flt').onchange = renderRecent;
+$('bkDown').onclick = () => {
+  const b = new Blob([JSON.stringify({app: 'malabarin-contratos', v: 1, fecha: new Date().toISOString(), contratos: loadAll()}, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'respaldo-contratos-malabarin-' + todayIso() + '.json'; document.body.append(a); a.click(); a.remove();
+};
+$('bkFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()), inc = Array.isArray(j) ? j : j.contratos;
+    if (!Array.isArray(inc)) throw 0;
+    const cur = loadAll(), byF = new Map(cur.map(x => [x.folio, x]));
+    inc.forEach(x => { if (x && x.folio && (!byF.has(x.folio) || (x.upd || 0) > (byF.get(x.folio).upd || 0))) byF.set(x.folio, x); });
+    saveAll([...byF.values()]); renderRecent(); toast('Respaldo restaurado: ' + inc.length + ' contratos');
+  } catch (err) { toast('Ese archivo no es un respaldo válido'); }
+  e.target.value = '';
+};
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); }
 
 $('form').addEventListener('input', e => {
@@ -531,6 +753,7 @@ const onDl = () => { if (valid()) { saveRecent(read()); download($('slot').first
 $('dl').onclick = onDl; $('barDl').onclick = onDl;
 $('share').onclick = () => { if (valid()) { const d = read(); saveRecent(d); share($('slot').firstElementChild, d, waText(d, link, plink)); } };
 $('copy').onclick = async () => { if (!valid()) return; saveRecent(read()); try { await navigator.clipboard.writeText(link); toast('Liga copiada'); } catch (e) { $('link').select(); toast('Selecciona y copia la liga'); } };
+$('guardar').onclick = () => { if (valid()) { saveRecent(read()); toast('Contrato guardado en Mis contratos'); } };
 $('nuevo').onclick = () => { fill({}); $('err').hidden = true; update(); try { localStorage.removeItem('malabarin-draft'); } catch (e) {} scrollTo({top: 0, behavior: 'smooth'}); };
 
 /* ---------- Mercado Pago ---------- */
@@ -576,7 +799,7 @@ async function start() {
   const qs = new URLSearchParams(location.search);
   const h = location.hash.startsWith('#c=') ? location.hash : (qs.get('c') ? '#c=' + qs.get('c') : '');
   if (h.startsWith('#c=')) {
-    $('editor').hidden = true; $('bar').hidden = true; $('client').hidden = false; $('ttl').textContent = 'Tu contrato';
+    $('editor').hidden = true; $('bar').hidden = true; $('tabs').hidden = true; $('client').hidden = false; $('ttl').textContent = 'Tu contrato';
     try {
       const d = await decode(h.slice(3));
       const el = card(d); $('cslot').append(el);
@@ -587,7 +810,14 @@ async function start() {
       const due = Math.max((+d.total || 0) - (+d.acuenta || 0), 0);
       $('cdue').textContent = due ? money(due) + ' pesos mexicanos' : 'Liquidado';
       $('ccomp').href = 'https://wa.me/525539097332?text=' + encodeURIComponent(`Hola Malabarín, te envío el comprobante de mi transferencia (folio ${d.folio || ''}).`);
-      if (qs.get('pagar') && !qs.get('pago') && !qs.get('collection_status') && await autoPay(d, h.slice(3), qs.get('pagar'))) return;
+      if (qs.get('pagar') && !qs.get('pago') && !qs.get('collection_status')) {
+        const p = payPlan(d, qs.get('pagar'));
+        if (p) {
+          $('cpayTop').hidden = false; $('cpayTxt').textContent = 'Hola ' + (d.contratante || '') + ', aquí está tu contrato. Puedes pagar ' + p.concepto + ' de ' + money(p.monto) + ' pesos mexicanos con tarjeta, OXXO o Mercado Pago:';
+          const pb = $('cpayBtn'); pb.textContent = 'Pagar ' + money(p.monto) + ' ahora';
+          pb.onclick = async () => { pb.disabled = true; pb.textContent = 'Abriendo Mercado Pago…'; try { await goPay(d, h.slice(3), p.monto, p.concepto.replace('tu ', '')); } catch (e) { toast('No se pudo abrir Mercado Pago. Intenta de nuevo o paga por transferencia.'); pb.disabled = false; pb.textContent = 'Pagar ' + money(p.monto) + ' ahora'; } };
+        }
+      }
       payUI(d, h.slice(3), qs);
       $('cclabe').onclick = async () => { try { await navigator.clipboard.writeText('722969010798924616'); toast('CLABE copiada'); } catch (e) { toast('CLABE: 722969010798924616'); } };
     } catch (e) { $('cbad').hidden = false; $('cdl').hidden = $('cshare').hidden = $('ctr').hidden = true; $('cmp').hidden = true; }
@@ -595,6 +825,8 @@ async function start() {
   }
   let d = {}; try { d = JSON.parse(localStorage.getItem('malabarin-draft') || '{}'); } catch (e) {}
   fill(d); update(); renderRecent();
+  let v = 'editor'; try { v = sessionStorage.getItem('malabarin-view') || 'editor'; } catch (e) {}
+  show(v);
 }
 addEventListener('hashchange', () => location.reload());
 start();
