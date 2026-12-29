@@ -232,10 +232,20 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 .conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ffecee;border-radius:12px;padding:10px;font-weight:800;color:var(--red)}
 .empty{text-align:center;color:var(--muted);font-weight:700;padding:28px 10px}
 .bk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted);font-weight:700}
+.cloud{background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--line)}
+.cloud.ok{border-color:#9fdcb3;background:#f2fbf5}.cloud.err{border-color:#f3b0b6;background:#fff5f6}
+.cloud__st{font-weight:800;color:var(--ink)}.cloud__f{display:flex;gap:8px;flex-wrap:wrap}
+.cloud__f input{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;width:170px}
+.cloud__a{display:flex;gap:8px}
 .pay-top{background:#fff;border:3px solid #009ee3;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .pay-top p{margin:0;font-weight:800;color:var(--ink)}
 </style>
 <main class="pn" id="panel" hidden>
+  <section class="cloud" id="cloud">
+    <div class="cloud__st" id="cloudSt">Nube: sin conectar</div>
+    <form class="cloud__f" id="cloudF" hidden><input id="cloudPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN del sistema" aria-label="PIN del sistema"><button class="btn" type="submit">Conectar</button></form>
+    <div class="cloud__a" id="cloudA" hidden><button class="mini" type="button" id="cloudNow">Sincronizar ahora</button><button class="mini" type="button" id="cloudOut">Salir</button></div>
+  </section>
   <div class="stats">
     <div class="stat"><b id="stUp">0</b><span>Eventos próximos</span></div>
     <div class="stat"><b id="stDue">$0</b><span>Por cobrar (MXN)</span></div>
@@ -591,7 +601,7 @@ function valid() {
 }
 const KEY = 'malabarin-recent';
 function loadAll() { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-function saveAll(l) { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 1000))); return true; } catch (e) { toast('No se pudo guardar en este navegador'); return false; } }
+function saveAll(l, quiet) { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 2000))); if (!quiet) syncSoon(); return true; } catch (e) { toast('No se pudo guardar en este navegador'); return false; } }
 function saveRecent(d) {
   const l = loadAll(), old = l.find(x => x.folio === d.folio) || {};
   const rec = {...d, notas: old.notas || '', recs: old.recs || [], creado: old.creado || Date.now(), upd: Date.now()};
@@ -599,6 +609,7 @@ function saveRecent(d) {
     const ev = parseDate(d.fecha);
     if (ev) { const r = new Date(ev); r.setDate(r.getDate() - 1); const u = new Date(ev); u.setDate(u.getDate() - 2); rec.recs = [{id: rid(), f: iso(u), t: 'Pedir ubicación al cliente', ok: false}, {id: rid(), f: iso(r), t: 'Confirmar evento con el cliente (mañana es el día)', ok: false}]; }
   }
+  dropTomb(d.folio);
   saveAll([rec, ...l.filter(x => x.folio !== d.folio)]); renderRecent();
 }
 const rid = () => Math.random().toString(36).slice(2, 9);
@@ -683,7 +694,7 @@ function cardMini(d, today) {
   if (confirmFolio === d.folio) {
     const cf = el('div', 'conf', '¿Borrar el contrato de ' + (d.contratante || 'este cliente') + '? No se puede deshacer.');
     const y = el('button', 'mini mini--del', 'Sí, borrar'), no = el('button', 'mini', 'Cancelar'); y.type = no.type = 'button';
-    y.onclick = () => { saveAll(loadAll().filter(x => x.folio !== d.folio)); confirmFolio = null; renderRecent(); toast('Contrato borrado'); };
+    y.onclick = () => { addTomb(d.folio); saveAll(loadAll().filter(x => x.folio !== d.folio)); confirmFolio = null; renderRecent(); toast('Contrato borrado'); };
     no.onclick = () => { confirmFolio = null; renderRecent(); };
     cf.append(y, no); c.append(cf);
   }
@@ -748,11 +759,60 @@ function show(v) {
   $('editor').hidden = v !== 'editor'; $('panel').hidden = v !== 'panel'; $('bar').hidden = v !== 'editor';
   $('tabEd').classList.toggle('on', v === 'editor'); $('tabPanel').classList.toggle('on', v === 'panel');
   try { sessionStorage.setItem('malabarin-view', v); } catch (e) {}
-  if (v === 'panel') renderRecent();
+  if (v === 'panel') { renderRecent(); if (getPin()) sync(); else cloudUI('off', 'Conecta la nube con tu PIN para ver los contratos de todos tus dispositivos.'); }
   scrollTo({top: 0});
 }
 $('tabEd').onclick = () => show('editor'); $('tabPanel').onclick = () => show('panel');
 $('q').oninput = () => { openFolio = null; renderRecent(); }; $('flt').onchange = renderRecent;
+/* ---------- nube: todos los dispositivos ---------- */
+const PINK = 'malabarin-pin', TOMB = 'malabarin-deleted';
+const getPin = () => { try { return localStorage.getItem(PINK) || ''; } catch (e) { return ''; } };
+function tombs() { try { return JSON.parse(localStorage.getItem(TOMB) || '[]'); } catch (e) { return []; } }
+function addTomb(f) { try { localStorage.setItem(TOMB, JSON.stringify([...tombs().filter(x => x.folio !== f), {folio: f, deleted: true, upd: Date.now()}])); } catch (e) {} }
+function dropTomb(f) { try { localStorage.setItem(TOMB, JSON.stringify(tombs().filter(x => x.folio !== f))); } catch (e) {} }
+let syncT, syncing = false, lastSync = 0, cloudState = 'off';
+function syncSoon() { clearTimeout(syncT); if (getPin()) syncT = setTimeout(sync, 1200); }
+function cloudUI(state, msg) {
+  cloudState = state;
+  const box = $('cloud'); box.className = 'cloud' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : '');
+  $('cloudSt').textContent = msg;
+  $('cloudF').hidden = !!getPin() && state !== 'auth'; $('cloudA').hidden = !getPin() || state === 'auth';
+}
+async function sync() {
+  const pin = getPin(); if (!pin || syncing) return;
+  syncing = true; cloudUI('busy', 'Nube: sincronizando…');
+  try {
+    const local = loadAll().map(x => ({...x, upd: x.upd || x.creado || 1}));
+    const r = await fetch('/api/contratos', {method: 'POST', headers: {'Content-Type': 'application/json', 'x-pin': pin}, body: JSON.stringify({items: [...local, ...tombs()]})});
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { try { localStorage.removeItem(PINK); } catch (e) {} cloudUI('auth', 'PIN incorrecto. Escríbelo de nuevo.'); return; }
+    if (!r.ok) { cloudUI('err', 'Nube: ' + (j.msg || 'no disponible por ahora') ); return; }
+    const byF = new Map(loadAll().map(x => [x.folio, x]));
+    const gone = new Set();
+    (j.contratos || []).forEach(sv => {
+      if (!sv || !sv.folio) return;
+      const lc = byF.get(sv.folio);
+      if (sv.deleted) { if (!lc || (lc.upd || 0) <= sv.upd) { byF.delete(sv.folio); gone.add(sv.folio); } return; }
+      if (!lc || (sv.upd || 0) > (lc.upd || 0)) byF.set(sv.folio, sv);
+    });
+    saveAll([...byF.values()].sort((a, b) => (b.upd || 0) - (a.upd || 0)), true);
+    try { localStorage.setItem(TOMB, JSON.stringify(tombs().filter(t => !gone.has(t.folio) && !(j.contratos || []).some(s => s.folio === t.folio && s.deleted)))); } catch (e) {}
+    lastSync = Date.now();
+    const n = (j.contratos || []).filter(x => !x.deleted).length;
+    cloudUI('ok', 'Nube conectada · ' + n + ' contratos en todos tus dispositivos · ' + new Date().toLocaleTimeString('es-MX', {hour: 'numeric', minute: '2-digit'}));
+    renderRecent();
+  } catch (e) { cloudUI('err', 'Sin internet: se guarda en este celular y se sube cuando vuelva la conexión.'); }
+  finally { syncing = false; }
+}
+$('cloudF').onsubmit = e => {
+  e.preventDefault(); const v = $('cloudPin').value.trim(); if (!v) return;
+  try { localStorage.setItem(PINK, v); } catch (er) {} $('cloudPin').value = ''; sync();
+};
+$('cloudNow').onclick = sync;
+$('cloudOut').onclick = () => { try { localStorage.removeItem(PINK); } catch (e) {} cloudUI('off', 'Nube: sin conectar en este dispositivo'); };
+addEventListener('focus', () => { if (Date.now() - lastSync > 20000) syncSoon(); });
+setInterval(() => { if (!document.hidden && !$('panel').hidden) sync(); }, 90000);
+
 $('impBtn').onclick = async () => {
   const txt = $('impLink').value.trim();
   const m = /[#?&]c=([A-Za-z0-9_\-]+)/.exec(txt);
@@ -921,6 +981,7 @@ async function start() {
   let v = 'editor'; try { v = sessionStorage.getItem('malabarin-view') || 'editor'; } catch (e) {}
   if (qs.get('v') === 'panel' || qs.get('v') === 'editor') v = qs.get('v'); else if (qs.get('app') && !sessionStorage.getItem('malabarin-view')) v = 'panel';
   show(v);
+  if (getPin()) sync();
   setupApp();
 }
 addEventListener('hashchange', () => location.reload());
