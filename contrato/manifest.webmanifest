@@ -1,0 +1,22 @@
+{
+  "name": "Contratos Malabarín",
+  "short_name": "Malabarín",
+  "description": "Contratos, pagos y recordatorios del Payaso Malabarín",
+  "id": "/contrato/?app=1",
+  "start_url": "/contrato/?app=1",
+  "scope": "/contrato/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf9f0",
+  "theme_color": "#16247a",
+  "lang": "es-MX",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Nuevo contrato", "url": "/contrato/?app=1&v=editor", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Mis contratos", "url": "/contrato/?app=1&v=panel", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}

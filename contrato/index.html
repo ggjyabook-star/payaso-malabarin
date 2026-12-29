@@ -10,6 +10,11 @@
 <meta property="og:description" content="Fecha, hora, anticipo y reglamento de tu evento.">
 <meta property="og:image" content="https://payaso-malabarin.vercel.app/img/og.jpg">
 <link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Malabarín">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -31,6 +36,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top h1{font-size:24px}.top p{margin:0;font-size:14px;opacity:.85}
 .top__sp{flex:1}
 .top a{color:#fff;font-weight:800;font-size:15px}
+.inst{border:0;border-radius:999px;background:var(--yellow);color:var(--navy);font:800 15px/1 var(--body);padding:11px 16px;min-height:44px;cursor:pointer}
+.ios{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;background:#fff;border-radius:18px;padding:16px;box-shadow:0 18px 40px -10px rgba(0,0,0,.45);font-weight:700}
+.ios b{color:var(--navy)}
+.ios button{margin-top:10px}
+@media (display-mode: standalone){#toSite{display:none}}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;background:var(--navy);color:#fff;
   font:800 16px/1 var(--body);padding:15px 22px;cursor:pointer;text-decoration:none;min-height:48px}
@@ -47,6 +57,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <img src="../img/logo.webp" alt="Payaso Malabarín" width="54" height="56">
   <div><h1 id="ttl">Contratos</h1><p>Payaso Malabarín de Chimalhuacán</p></div>
   <span class="top__sp"></span>
+  <button type="button" class="inst" id="instBtn" hidden>Instalar app</button>
   <a href="../" id="toSite">Ir al sitio</a>
 </div></header>
 
@@ -407,6 +418,7 @@ label.f,div.f{display:block;font-weight:800;font-size:14px;color:var(--muted)}
 </article>
 </template>
 
+<div class="ios" id="iosTip" hidden><b>Instalar en iPhone:</b> toca el botón <b>Compartir</b> (el cuadrito con flecha ↑) y luego <b>“Agregar a inicio”</b>. Te queda el ícono de Malabarín como app.<br><button class="btn btn--line" type="button" id="iosOk">Entendido</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="html2canvas.min.js" defer></script>
@@ -811,6 +823,25 @@ function payUI(d, code, qs) {
   $('cmp').hidden = false;
 }
 
+/* ---------- app instalable (solo para Malabarín, no en la vista del cliente) ---------- */
+function setupApp() {
+  const lk = document.createElement('link'); lk.rel = 'manifest'; lk.href = 'manifest.webmanifest'; document.head.append(lk);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {scope: '/contrato/'}).catch(() => {});
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  let ev = null; const btn = $('instBtn');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; btn.hidden = false; });
+  addEventListener('appinstalled', () => { btn.hidden = true; toast('¡Listo! Ya tienes la app en tu celular'); });
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios) btn.hidden = false;
+  btn.onclick = async () => {
+    if (ev) { ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; btn.hidden = true; }
+    else if (ios) $('iosTip').hidden = false;
+    else toast('En Chrome: menú ⋮ → "Agregar a pantalla principal" o "Instalar app"');
+  };
+  $('iosOk').onclick = () => $('iosTip').hidden = true;
+}
+
 /* ---------- arranque ---------- */
 async function start() {
   const qs = new URLSearchParams(location.search);
@@ -843,7 +874,9 @@ async function start() {
   let d = {}; try { d = JSON.parse(localStorage.getItem('malabarin-draft') || '{}'); } catch (e) {}
   fill(d); update(); renderRecent();
   let v = 'editor'; try { v = sessionStorage.getItem('malabarin-view') || 'editor'; } catch (e) {}
+  if (qs.get('v') === 'panel' || qs.get('v') === 'editor') v = qs.get('v'); else if (qs.get('app') && !sessionStorage.getItem('malabarin-view')) v = 'panel';
   show(v);
+  setupApp();
 }
 addEventListener('hashchange', () => location.reload());
 start();
