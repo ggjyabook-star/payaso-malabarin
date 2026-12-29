@@ -597,7 +597,7 @@ function saveRecent(d) {
   const rec = {...d, notas: old.notas || '', recs: old.recs || [], creado: old.creado || Date.now(), upd: Date.now()};
   if (!old.recs && d.fecha) {
     const ev = parseDate(d.fecha);
-    if (ev) { const r = new Date(ev); r.setDate(r.getDate() - 1); rec.recs = [{id: rid(), f: iso(r), t: 'Confirmar evento con el cliente', ok: false}]; }
+    if (ev) { const r = new Date(ev); r.setDate(r.getDate() - 1); const u = new Date(ev); u.setDate(u.getDate() - 2); rec.recs = [{id: rid(), f: iso(u), t: 'Pedir ubicación al cliente', ok: false}, {id: rid(), f: iso(r), t: 'Confirmar evento con el cliente (mañana es el día)', ok: false}]; }
   }
   saveAll([rec, ...l.filter(x => x.folio !== d.folio)]); renderRecent();
 }
@@ -641,7 +641,11 @@ function renderRecent() {
     done.onclick = () => { patch(d.folio, x => { const y = (x.recs || []).find(z => z.id === r.id); if (y) y.ok = true; }); renderRecent(); toast('Recordatorio marcado como hecho'); };
     const see = el('button', 'mini', 'Ver contrato'); see.type = 'button';
     see.onclick = () => { openFolio = d.folio; $('flt').value = 'all'; $('q').value = d.folio; renderRecent(); };
-    li.append(when, what, done, see); ul.append(li);
+    const lbl = msgFor(d, r.t);
+    if (lbl) { const wa = el('a', 'mini mini--wa', 'Enviar mensaje'); wa.target = '_blank'; wa.rel = 'noopener'; wa.href = '#';
+      encode(stripPriv(d)).then(code => { const mm = clientMsgs(d, code).find(x => x[0] === lbl); if (mm) wa.href = waTo(d, mm[1]); });
+      li.append(when, what, wa, done, see); } else li.append(when, what, done, see);
+    ul.append(li);
   });
   // cards
   const q = $('q').value.trim().toLowerCase(), f = $('flt').value;
@@ -671,7 +675,7 @@ function cardMini(d, today) {
   ed.onclick = () => { fill(d); update(); show('editor'); toast('Editando folio ' + d.folio); };
   const wa = el('a', 'mini mini--wa', 'WhatsApp'); wa.target = '_blank'; wa.rel = 'noopener'; wa.href = '#';
   encode(stripPriv(d)).then(code => { wa.href = waHref(d, SITE + '#c=' + code, payLink(d, code)); });
-  const more = el('button', 'mini', 'Notas y recordatorios' + (pend ? ' (' + pend + ')' : '')); more.type = 'button';
+  const more = el('button', 'mini', 'Notas, recordatorios y mensajes' + (pend ? ' (' + pend + ')' : '')); more.type = 'button';
   more.onclick = () => { openFolio = openFolio === d.folio ? null : d.folio; renderRecent(); };
   const del = el('button', 'mini mini--del', 'Borrar'); del.type = 'button';
   del.onclick = () => { confirmFolio = d.folio; renderRecent(); };
@@ -688,6 +692,13 @@ function cardMini(d, today) {
 }
 function moreBox(d) {
   const m = el('div', 'cc__more');
+  m.append(el('h4', '', 'Mensajes para el cliente (WhatsApp)'));
+  if (!(d.telefono || '').replace(/\D/g, '')) m.append(el('p', 'hint', 'Este contrato no tiene WhatsApp del cliente: WhatsApp te dejará elegir el contacto.'));
+  const mq = el('div', 'quick');
+  encode(stripPriv(d)).then(code => {
+    clientMsgs(d, code).forEach(([label, text]) => { const a = el('a', 'mini mini--wa', label); a.target = '_blank'; a.rel = 'noopener'; a.href = waTo(d, text); mq.append(a); });
+  });
+  m.append(mq);
   m.append(el('h4', '', 'Notas'));
   const ta = el('textarea'); ta.value = d.notas || ''; ta.placeholder = 'Ej. Llevar bocina grande, el patio es chico, preguntar por Doña Mari…';
   let tt; ta.oninput = () => { clearTimeout(tt); tt = setTimeout(() => patch(d.folio, x => x.notas = ta.value), 400); };
@@ -723,6 +734,8 @@ function moreBox(d) {
   if (ev) {
     opts.push(['Confirmar 1 día antes', () => add(off(-1), 'Confirmar evento con el cliente')]);
     if (dueOf(d).due) opts.push(['Cobrar resto 3 días antes', () => add(off(-3), 'Cobrar lo que resta: ' + money(dueOf(d).due))]);
+    opts.push(['Pedir ubicación 2 días antes', () => add(off(-2), 'Pedir ubicación al cliente')]);
+    opts.push(['Avisar 1 semana antes', () => add(off(-7), 'Avisar al cliente que faltan días')]);
     opts.push(['Pedir reseña al día siguiente', () => add(off(1), 'Pedir reseña en Facebook')]);
   }
   opts.forEach(([t, fn]) => { const b = el('button', 'mini', t); b.type = 'button'; b.onclick = fn; quick.append(b); });
@@ -821,6 +834,38 @@ function payUI(d, code, qs) {
     wrap.append(b);
   });
   $('cmp').hidden = false;
+}
+
+
+/* ---------- mensajes al cliente ---------- */
+const FB_RESENAS = 'https://www.facebook.com/profile.php?id=100063619176929&sk=reviews';
+function daysTo(d) { const ev = parseDate(d.fecha); if (!ev) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((ev - t) / 864e5); }
+function waTo(d, text) { const ph = (d.telefono || '').replace(/\D/g, '').slice(-10); return 'https://wa.me/' + (ph.length === 10 ? '52' + ph : '') + '?text=' + encodeURIComponent(text); }
+function clientMsgs(d, code) {
+  const n = (d.contratante || '').split(' ')[0], dt = parseDate(d.fecha), dd = daysTo(d), {due} = dueOf(d);
+  const quien = d.festejado ? ' de ' + d.festejado : '';
+  const cuando = (dt ? dt.toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'long'}) : '') + (d.hora ? ' a las ' + hora12(d.hora) : '');
+  const lugar = [d.calle, d.mz ? 'Mz ' + d.mz : '', d.lt ? 'Lt ' + d.lt : '', d.col].filter(Boolean).join(', ');
+  const contrato = code ? '\n\nTu contrato: ' + SITE + '#c=' + code : '';
+  const pago = code && due ? '\n💳 Puedes pagar aquí con tarjeta u OXXO: ' + SITE + '?pagar=total&c=' + code : '';
+  const falta = dd == null ? 'pronto' : dd > 1 ? 'faltan ' + dd + ' días' : dd === 1 ? 'mañana' : dd === 0 ? 'hoy' : '';
+  const m = [];
+  if (dd == null || dd > 1) m.push(['⏳ Faltan días', `¡Hola ${n}! 🎈 Aquí Malabarín. Te recordamos que ${falta} para el show${quien} 🎉\n📅 ${cuando}\n\nYa estamos preparando todo para que sea una fiesta inolvidable. Cualquier duda, aquí estamos.${contrato}`]);
+  m.push(['📍 Pedir ubicación', `¡Hola ${n}! 😀 Para llegar puntuales al show${quien} el ${cuando}, ¿nos compartes tu ubicación por aquí? 📍\n\nEn WhatsApp: toca el 📎 (clip) → Ubicación → Enviar tu ubicación actual.${lugar ? '\nTenemos registrado: ' + lugar + '.' : ''}\n¡Gracias!`]);
+  m.push(['🎉 Mañana es el día', `¡Hola ${n}! 🎈 ¡Mañana es el gran día! Malabarín llega al show${quien} ${d.hora ? 'a las ' + hora12(d.hora) : ''} 🤡\n\nPara que todo salga perfecto:\n✅ Un espacio de 3 x 3 metros para el show\n✅ Mientras dure el show, evitar servir comida\n✅ Si puedes, compártenos tu ubicación 📍\n${due ? '\n💵 Queda pendiente ' + money(due) + ' pesos mexicanos, se liquida el día del evento o antes.' : ''}${pago}\n\n¡Nos vemos mañana! 🎉`]);
+  if (due) m.push(['💵 Recordar pago', `¡Hola ${n}! 😀 Te recordamos que del show${quien} (folio ${d.folio}) queda pendiente ${money(due)} pesos mexicanos.${pago}\n\nO si prefieres transferencia:\n- CLABE: 722969010798924616\n- Beneficiario: Oscar Gilberto Olguin Castillo\n- Institución: Mercado Pago W\n\nMándanos tu comprobante por aquí 🙌 ¡Gracias!`]);
+  m.push(['🚗 Vamos en camino', `¡Hola ${n}! 🚗💨 Malabarín ya va en camino al show${quien}. Llegamos ${d.hora ? 'para las ' + hora12(d.hora) : 'en un momento'} ¡Que empiece la fiesta! 🎉`]);
+  m.push(['⭐ Gracias y reseña', `¡Hola ${n}! 🎈 Muchas gracias por invitar a Malabarín al festejo${quien}. ¡Nos la pasamos increíble! 🤡💛\n\n¿Nos regalas una reseña en Facebook? Nos ayuda muchísimo:\n${FB_RESENAS}\n\n¡Esperamos verte en la próxima fiesta! 🎉`]);
+  return m;
+}
+function msgFor(d, text) {
+  const t = (text || '').toLowerCase();
+  if (/ubicaci/.test(t)) return '📍 Pedir ubicación';
+  if (/cobrar|pago|resta/.test(t)) return '💵 Recordar pago';
+  if (/rese/.test(t)) return '⭐ Gracias y reseña';
+  if (/confirmar|mañana/.test(t)) return '🎉 Mañana es el día';
+  if (/faltan|semana/.test(t)) return '⏳ Faltan días';
+  return null;
 }
 
 /* ---------- app instalable (solo para Malabarín, no en la vista del cliente) ---------- */
